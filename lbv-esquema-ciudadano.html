@@ -1,0 +1,379 @@
+<meta charset="utf-8">
+<title>La Buena Vecindad — Esquema app ciudadano</title>
+<style>
+  :root{
+    --bg:#F5F4EE; --paper:#FFFFFF; --ink:#22302B; --muted:#68766F; --line:#C9CCC0;
+    --wf:#E8E9E0; --wf2:#D7D9CC;
+    --primary:#2F6B57; --accent:#C77B33; --accent-soft:#F3E7D8; --voc:#7A4FA3; --voc-soft:#EEE6F6;
+    --font:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#121915; --paper:#1B2420; --ink:#E5EAE5; --muted:#95A29A; --line:#37423B; --wf:#242E28; --wf2:#2D3931; --accent-soft:#33271A; --voc:#B79AD6; --voc-soft:#2C2138;}
+  }
+  :root[data-theme="light"]{--bg:#F5F4EE; --paper:#FFFFFF; --ink:#22302B; --muted:#68766F; --line:#C9CCC0; --wf:#E8E9E0; --wf2:#D7D9CC; --accent-soft:#F3E7D8; --voc:#7A4FA3; --voc-soft:#EEE6F6;}
+  :root[data-theme="dark"]{--bg:#121915; --paper:#1B2420; --ink:#E5EAE5; --muted:#95A29A; --line:#37423B; --wf:#242E28; --wf2:#2D3931; --accent-soft:#33271A; --voc:#B79AD6; --voc-soft:#2C2138;}
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.55;padding:36px 20px 80px}
+  .wrap{max-width:1060px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px;text-wrap:balance}
+  .lead{color:var(--muted);max-width:70ch;margin:0 0 14px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:34px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:4px;background:var(--wf);border:1.5px solid var(--line)}
+  .sw.d{border-style:dashed;background:none}
+  .sw.v{background:var(--voc-soft);border-color:var(--voc)}
+
+  .map{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:22px;margin-bottom:44px;overflow-x:auto}
+  .map h2{margin:0 0 16px;font-size:15px}
+  .map-flow{display:flex;align-items:center;gap:10px;min-width:720px}
+  .mnode{border:1.5px solid var(--line);background:var(--wf);border-radius:8px;padding:8px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .mnode.root{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .marrow{color:var(--muted);flex-shrink:0}
+  .mgrid{display:grid;grid-template-columns:repeat(4,max-content);gap:8px}
+  .mnode.voc{background:var(--voc-soft);border-color:var(--voc)}
+
+  .step{display:grid;grid-template-columns:320px 1fr;gap:30px;margin-bottom:52px;align-items:start}
+  .notes h2{font-size:17px;margin:0 0 4px}
+  .notes .who{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .notes .who.v{color:var(--voc)}
+  .notes ul{margin:10px 0 0;padding-left:18px}
+  .notes li{margin-bottom:7px}
+  .notes li b{font-weight:650}
+  .admin-link{margin-top:12px;font-size:12.5px;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:8px 12px;display:inline-block}
+
+  .frame{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:14px 12px;width:300px;min-height:480px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .frame .fnote{font-size:10.5px;color:var(--muted);text-align:center;letter-spacing:.5px;text-transform:uppercase;font-weight:700}
+  .wf-bar{background:var(--wf2);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .wf-block{background:var(--wf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:12px}
+  .wf-block small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .wf-block.cta{border:1.5px dashed var(--accent);background:none}
+  .wf-block.voc{background:var(--voc-soft);border-color:var(--voc)}
+  .wf-btn{background:var(--primary);color:#fff;border-radius:8px;padding:9px;text-align:center;font-size:12.5px;font-weight:700}
+  .wf-btn.ghost{background:none;border:1.5px dashed var(--line);color:var(--muted);font-weight:600}
+  .wf-input{border:1.5px dashed var(--line);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--muted)}
+  .wf-line{height:7px;border-radius:4px;background:var(--wf2);margin:4px 0}
+  .wf-line.w60{width:60%}.wf-line.w80{width:80%}.wf-line.w40{width:40%}
+  .wf-tabs{margin-top:auto;display:flex;gap:4px;border-top:1.5px solid var(--line);padding-top:8px}
+  .wf-tabs span{flex:1;text-align:center;font-size:10px;color:var(--muted);background:var(--wf);border-radius:6px;padding:6px 2px}
+  .wf-tabs span.on{background:var(--primary);color:#fff;font-weight:700}
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--wf2)}
+  .chip.ok{background:#DDEDE2;color:#256A45}.chip.warn{background:#F4E8CE;color:#8A5D10}.chip.crit{background:#F3DCD7;color:#9C3D2E}
+  @media (prefers-color-scheme: dark){.chip.ok{background:#1D3227;color:#7FBE9B}.chip.warn{background:#37301A;color:#D8B25E}.chip.crit{background:#3A231E;color:#DA8674}}
+  .frames2{display:flex;gap:18px;flex-wrap:wrap}
+
+  .divider{border:0;border-top:1.5px dashed var(--line);margin:0 0 44px}
+  .sec-tag{font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 18px}
+
+  @media (max-width:760px){
+    .step{grid-template-columns:1fr}
+    .frame{width:100%;max-width:320px}
+  }
+</style>
+
+<div class="wrap">
+  <h1>La Buena Vecindad — App del ciudadano · esquema funcional</h1>
+  <p class="lead">Versión en wireframe para revisar la arquitectura antes del diseño. Es la contraparte de la plataforma admin: lo que ve un vecino o vecina de la comunidad — y, con permisos adicionales, una vocería — desde que ingresa por primera vez.</p>
+  <div class="legend">
+    <span><span class="sw"></span> Elemento de pantalla</span>
+    <span><span class="sw d"></span> Interacción principal</span>
+    <span><span class="sw v"></span> Solo rol vocería</span>
+  </div>
+
+  <div class="map">
+    <h2>Mapa de navegación</h2>
+    <div class="map-flow">
+      <span class="mnode">Acceso / Registro</span>
+      <span class="marrow">→</span>
+      <span class="mnode root">Inicio</span>
+      <span class="marrow">→</span>
+      <div class="mgrid">
+        <span class="mnode">Noticias</span>
+        <span class="mnode">Consultas</span>
+        <span class="mnode">Mis solicitudes</span>
+        <span class="mnode">Compromisos</span>
+        <span class="mnode">Actividades</span>
+        <span class="mnode voc">Mensajería (vocería)</span>
+        <span class="mnode">Canal de denuncias</span>
+        <span class="mnode">Perfil</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="sec-tag">Flujo de entrada</p>
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">1a · Login</div>
+        <div style="text-align:center;padding:18px 0 6px;font-weight:700">La Buena Vecindad<br><small style="color:var(--muted);font-weight:400">El canal con la empresa de tu territorio</small></div>
+        <div class="wf-input">Teléfono o correo electrónico</div>
+        <div class="wf-btn">Recibir código de acceso</div>
+        <div class="wf-block" style="text-align:center"><small>Código por WhatsApp, SMS o correo.<br>Sin contraseñas que recordar.</small></div>
+        <div class="wf-btn ghost">¿Primera vez? Únete con el código de tu comunidad</div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>1 · Acceso simple</h2>
+      <ul>
+        <li><b>Identidad liviana:</b> teléfono o correo + código de un solo uso. Sin contraseñas — la barrera de entrada debe ser mínima para un público muy diverso.</li>
+        <li><b>Vínculo territorial:</b> lo que define qué ve la persona no es su cuenta, sino su pertenencia a una comunidad asociada a un proyecto (ej.: JJVV Los Boldos ↔ Faena Quebrada Honda).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">1b · Registro (primera vez)</div>
+        <div class="wf-input">Nombre y apellido</div>
+        <div class="wf-input">Código de comunidad o invitación</div>
+        <div class="wf-block"><b>Tu comunidad:</b> JJVV Los Boldos<small>Vinculada a: Compañía Minera Andesita · Faena Quebrada Honda</small></div>
+        <div class="wf-block cta">Consentimiento de datos personales<small>Qué datos se guardan, para qué, y quién los ve. Lenguaje simple, no legalés.</small></div>
+        <div class="wf-block"><b>Notificaciones</b><small>Elegir canal: WhatsApp / SMS / correo / ninguna</small></div>
+        <div class="wf-btn">Crear mi cuenta</div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>1b · Registro y consentimiento</h2>
+      <ul>
+        <li><b>Código de comunidad:</b> lo difunde la empresa o la dirigencia (afiche, reunión, WhatsApp). Evita registro abierto de cualquier persona y valida la pertenencia al territorio.</li>
+        <li><b>Rol por defecto: vecino/a.</b> El rol de <b>vocería</b> (dirigentes) lo activa la empresa desde el admin — hereda el mapeo de actores.</li>
+        <li><b>Consentimiento explícito</b> de datos en lenguaje simple: clave para la confianza y coherente con la debida diligencia del enfoque de DD.HH.</li>
+      </ul>
+      <span class="admin-link">Admin: el padrón de comunidades y vocerías nace del Mapeo de actores</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <p class="sec-tag">Pantalla principal</p>
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">2 · Inicio</div>
+        <div class="wf-bar">Hola, María · Los Boldos <span>🔔</span></div>
+        <div class="wf-block cta"><b>Consulta abierta: Prioridades 2027</b><small>Tu opinión define la inversión del próximo año · cierra 15 ago → Responder (5 min)</small></div>
+        <div class="wf-block"><b>Compromisos con tu comunidad</b><small><span class="chip ok">6 al día</span> <span class="chip warn">2 con retraso</span> → ver todos</small></div>
+        <div class="wf-block"><b>Última noticia</b><small>Programa de empleo local supera las 40 contrataciones…</small></div>
+        <div class="wf-block"><b>Próxima actividad</b><small>Mesa de diálogo · jueves 6 ago · sede JJVV → inscribirse</small></div>
+        <div class="wf-btn">+ Nueva solicitud o reclamo</div>
+        <div class="wf-tabs"><span class="on">Inicio</span><span>Noticias</span><span>Solicitudes</span><span>Consultas</span><span>Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>2 · Inicio: el pulso del territorio</h2>
+      <ul>
+        <li><b>Orden por relevancia para el vecino,</b> no para la empresa: primero lo que requiere su acción (consulta abierta), luego rendición de cuentas (compromisos), luego información.</li>
+        <li><b>Los compromisos al frente:</b> el mismo semáforo que ve la gerencia, en versión pública. Transparencia = licencia social.</li>
+        <li><b>Acción de mayor uso siempre visible:</b> crear una solicitud o reclamo.</li>
+        <li><b>Navegación de 5 puntos</b> abajo; "Más" agrupa actividades, compromisos, canal de denuncias y perfil.</li>
+      </ul>
+      <span class="admin-link">Admin: espejo del Dashboard y del semáforo de licencia social</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <p class="sec-tag">Módulos</p>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">3 · Noticias</div>
+        <div class="wf-bar">Noticias de tu territorio</div>
+        <div class="wf-block"><b>Programa de empleo local…</b><div class="wf-line w80"></div><div class="wf-line w60"></div><small>28 jul · Quebrada Honda</small></div>
+        <div class="wf-block"><b>Monitoreo hídrico: resultados Q2</b><div class="wf-line w80"></div><div class="wf-line w40"></div><small>15 jul · con informe adjunto ⬇</small></div>
+        <div class="wf-block cta">¿Te quedó una duda de esta noticia?<small>→ deriva a "Nueva solicitud" (no hay comentarios abiertos)</small></div>
+        <div class="wf-tabs"><span>Inicio</span><span class="on">Noticias</span><span>Solicitudes</span><span>Consultas</span><span>Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>3 · Noticias</h2>
+      <ul>
+        <li><b>Espejo del blog del admin,</b> filtrado automáticamente al territorio del usuario.</li>
+        <li><b>Adjuntos descargables:</b> actas, informes de monitoreo, calendarios — la evidencia, no solo el relato.</li>
+        <li><b>Sin comentarios abiertos:</b> las dudas se canalizan como solicitudes trazables. Evita que el muro se vuelva un campo de batalla y garantiza respuesta con plazo.</li>
+      </ul>
+      <span class="admin-link">Admin: publicado desde Blog comunitario</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">4 · Consultas</div>
+        <div class="wf-bar">Tu opinión</div>
+        <div class="wf-block cta"><b>Abierta · Prioridades 2027</b><small>5 preguntas · 5 min · anónima → Responder</small></div>
+        <div class="wf-block"><b>Respondida · Horarios de tronadura</b><small>Gracias por participar. Resultados: 12 ago</small></div>
+        <div class="wf-block"><b>Resultados · Mesa de diálogo Q2</b><small>143 respuestas · 78% evaluó positivo → ver detalle y qué haremos con esto</small></div>
+        <div class="wf-tabs"><span>Inicio</span><span>Noticias</span><span>Solicitudes</span><span class="on">Consultas</span><span>Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>4 · Consultas y encuestas</h2>
+      <ul>
+        <li><b>Tres estados visibles:</b> abiertas (responder), respondidas (cuándo salen resultados) y con resultados publicados.</li>
+        <li><b>La devolución es parte del ciclo:</b> toda consulta cerrada publica sus resultados y un "qué haremos con esto". Consultar sin devolver destruye confianza y genera sobre-expectativas.</li>
+        <li><b>Anonimato declarado</b> pregunta por pregunta cuando aplica.</li>
+      </ul>
+      <span class="admin-link">Admin: creadas y analizadas en el módulo Consultas</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">5a · Nueva solicitud</div>
+        <div class="wf-bar">Nueva solicitud</div>
+        <div class="wf-input">Tipo: reclamo / consulta / solicitud / reconocimiento</div>
+        <div class="wf-input">¿Qué está pasando? (texto o audio 🎤)</div>
+        <div class="wf-input">📷 Agregar foto · 📍 Ubicación (opcional)</div>
+        <div class="wf-block"><small>Al enviar recibirás un N.º de caso y un plazo máximo de primera respuesta (5 días hábiles).</small></div>
+        <div class="wf-btn">Enviar</div>
+      </div>
+      <div class="frame">
+        <div class="fnote">5b · Seguimiento</div>
+        <div class="wf-bar">Mis solicitudes</div>
+        <div class="wf-block"><b>Caso 2026-117 · Horario tronaduras</b><small>Recibido ✓ → En gestión ● → Respondido ○<br>Compromiso de respuesta: 05 ago</small></div>
+        <div class="wf-block"><b>Caso 2026-098 · Luminaria camino</b><small>Respondido ✓ · ¿Conforme con la respuesta? ★★★★☆</small></div>
+        <div class="wf-tabs"><span>Inicio</span><span>Noticias</span><span class="on">Solicitudes</span><span>Consultas</span><span>Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>5 · Mis solicitudes (casos)</h2>
+      <ul>
+        <li><b>El corazón del canal bidireccional</b> para el vecino común: cualquier reclamo, consulta o solicitud entra aquí, con foto, audio y ubicación.</li>
+        <li><b>N.º de caso + plazo comprometido:</b> lo mismo que la empresa promete en la mesa, garantizado por sistema. Nada queda "en el aire".</li>
+        <li><b>Estados simples</b> (recibido → en gestión → respondido → cerrado) y <b>evaluación de conformidad</b> al cierre: alimenta los KPIs del admin.</li>
+        <li><b>Audio como entrada:</b> baja la barrera para quienes no escriben con comodidad.</li>
+      </ul>
+      <span class="admin-link">Admin: alimenta Casos/solicitudes del Dashboard y el Historial</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">6 · Compromisos</div>
+        <div class="wf-bar">Compromisos con Los Boldos</div>
+        <div class="wf-block"><b>Ventanas horarias de tronadura</b> <span class="chip warn">En gestión</span><small>Acordado 23 jul · respuesta: 05 ago</small></div>
+        <div class="wf-block"><b>Sala multiuso Escuela G-114</b> <span class="chip warn">Reprogramado</span><small>Nueva fecha: septiembre · ver explicación</small></div>
+        <div class="wf-block"><b>Mejora camino El Espino</b> <span class="chip ok">Cumplido</span><small>Cerrado 30 jun · ver fotos y acta ⬇</small></div>
+        <div class="wf-block cta"><small>Cada compromiso muestra: qué se acordó, con quién, plazo, estado y evidencia.</small></div>
+        <div class="wf-tabs"><span>Inicio</span><span>Noticias</span><span>Solicitudes</span><span>Consultas</span><span class="on">Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>6 · Compromisos públicos</h2>
+      <ul>
+        <li><b>Rendición de cuentas permanente:</b> la lista de acuerdos de la empresa con esta comunidad, cada uno con plazo, estado y evidencia (fotos, actas).</li>
+        <li><b>Los retrasos se muestran, no se esconden</b> — con explicación y nueva fecha. Reconocer un retraso a tiempo protege la confianza; ocultarlo la quema.</li>
+        <li>Es la materialización de "sistematizar y dejar constancia de lo acordado": el acta de la mesa se convierte en compromisos con seguimiento público.</li>
+      </ul>
+      <span class="admin-link">Admin: espejo de Compromisos del Dashboard + actas del Historial</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">7 · Actividades</div>
+        <div class="wf-bar">Actividades y mesas</div>
+        <div class="wf-block cta"><b>Mesa de diálogo · horarios de tronadura</b><small>Jue 6 ago · 18:30 · sede JJVV → Inscribirme</small></div>
+        <div class="wf-block"><b>Taller de oficios · postulación becas</b><small>12 ago · cupos limitados</small></div>
+        <div class="wf-block"><b>Mesa anterior · 25 jun</b><small>Acta y acuerdos disponibles ⬇</small></div>
+        <div class="wf-tabs"><span>Inicio</span><span>Noticias</span><span>Solicitudes</span><span>Consultas</span><span class="on">Más</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>7 · Actividades y mesas</h2>
+      <ul>
+        <li><b>Calendario del territorio:</b> mesas de diálogo, talleres, operativos, visitas a la faena — con inscripción simple.</li>
+        <li><b>Después de cada mesa queda el acta</b> descargable y los acuerdos pasan al módulo de compromisos.</li>
+        <li>Recordatorios por el canal elegido (WhatsApp/SMS) el día anterior.</li>
+      </ul>
+      <span class="admin-link">Admin: agenda gestionada desde el Historial (mesas y actas)</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">8 · Mensajería (vocería)</div>
+        <div class="wf-bar">Canal de vocería <span class="chip" style="background:var(--voc-soft);color:var(--voc)">VOCERÍA</span></div>
+        <div class="wf-block voc"><b>Empresa · Asuntos Comunitarios</b><small>"Buenos días María, le proponemos dos alternativas de horario…"</small></div>
+        <div class="wf-block voc"><b>Tú</b><small>"Perfecto, lo llevo a la reunión del jueves y les confirmo."</small></div>
+        <div class="wf-block"><small>Los mensajes que generan acuerdos se convierten en casos o compromisos con N.º de seguimiento.</small></div>
+        <div class="wf-input">Escribir mensaje…</div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who v">Solo vocería</span>
+      <h2>8 · Mensajería directa</h2>
+      <ul>
+        <li><b>Reservada a dirigentes validados</b> (presidenta de la JJVV, vocero del comité): canal directo con el equipo de asuntos comunitarios.</li>
+        <li><b>El vecino común no la necesita:</b> su canal formal y trazable son las solicitudes. Esto evita que la empresa quede con 400 chats abiertos.</li>
+        <li><b>Lo conversado no se pierde:</b> cualquier acuerdo del chat se transforma en caso o compromiso visible para toda la comunidad.</li>
+      </ul>
+      <span class="admin-link">Admin: contraparte del módulo Mensajería</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">9 · Canal de denuncias</div>
+        <div class="wf-bar">Canal de denuncias 🛡</div>
+        <div class="wf-block cta"><b>Confidencial y separado de las solicitudes</b><small>Puedes denunciar de forma 100% anónima. La ley prohíbe represalias contra quien denuncia de buena fe.</small></div>
+        <div class="wf-input">Tipo: daño ambiental / soborno / acoso / otro</div>
+        <div class="wf-input">Relato de los hechos (texto o audio 🎤)</div>
+        <div class="wf-input">Anónimo ◉ / Con mis datos ○</div>
+        <div class="wf-btn">Enviar denuncia</div>
+        <div class="wf-block"><small>Recibes un código para seguir el estado y responder preguntas del investigador sin revelar tu identidad.</small></div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos — también trabajadores y proveedores</span>
+      <h2>9 · Canal de denuncias (Ley 21.595)</h2>
+      <ul>
+        <li><b>Obligatorio para el modelo de prevención de delitos:</b> la Ley de Delitos Económicos y Medioambientales exige canal de denuncias con protección al denunciante.</li>
+        <li><b>Anonimato real:</b> denuncia sin cuenta ni identidad; el código de seguimiento permite comunicación bidireccional anónima con el investigador.</li>
+        <li><b>Flujo separado:</b> nunca se mezcla con las solicitudes comunitarias — expediente confidencial con acceso restringido al Sujeto Responsable.</li>
+      </ul>
+      <span class="admin-link">Admin: módulo Canal de denuncias (acceso restringido)</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="frames2">
+      <div class="frame">
+        <div class="fnote">10 · Perfil</div>
+        <div class="wf-bar">Mi cuenta</div>
+        <div class="wf-block"><b>María Rojas</b><small>JJVV Los Boldos · rol: vocería</small></div>
+        <div class="wf-block"><b>Notificaciones</b><small>WhatsApp ✓ · resumen semanal ✓</small></div>
+        <div class="wf-block"><b>Mis datos</b><small>Ver, corregir o eliminar mis datos</small></div>
+        <div class="wf-block"><b>Ayuda</b><small>Cómo funciona · contacto directo</small></div>
+        <div class="wf-btn ghost">Cerrar sesión</div>
+      </div>
+    </div>
+    <div class="notes">
+      <span class="who">Todos</span>
+      <h2>10 · Perfil y datos</h2>
+      <ul>
+        <li><b>Control de notificaciones por canal</b> — el resumen semanal por WhatsApp puede ser el principal motor de retorno a la app.</li>
+        <li><b>Derechos sobre los datos a un toque:</b> ver, corregir y eliminar. Coherente con el consentimiento del registro.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <p class="lead" style="font-size:13px">Preguntas abiertas para revisar juntos: ① ¿la app es también web (PWA) para no obligar a descargar? ② ¿un mismo usuario puede pertenecer a más de una comunidad? ③ ¿las consultas requieren validación de identidad fuerte (una persona = un voto) o basta el vínculo comunitario? ④ ¿qué se publica del semáforo de compromisos cuando hay conflicto abierto?</p>
+</div>

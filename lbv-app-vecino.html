@@ -1,0 +1,504 @@
+<meta charset="utf-8">
+<title>La Buena Vecindad — App ciudadano (mockup)</title>
+<style>
+  :root{
+    --bg:#F4F3EC; --surface:#FFFFFF; --surface2:#EDEDE3;
+    --ink:#1C2B27; --muted:#5C6B64; --line:#E0E1D5;
+    --primary:#2F6B57; --primary-soft:#E3EEE9; --primary-ink:#FFFFFF;
+    --deep:#14251F; --accent:#C77B33; --accent-soft:#F5E8DA;
+    --ok:#2E7D4F; --ok-soft:#E1EFE5; --warn:#A66A0E; --warn-soft:#F6ECD7; --crit:#B3402F; --crit-soft:#F6E2DE;
+    --voc:#7A4FA3; --voc-soft:#EEE6F6;
+    --font:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --backdrop:#E9E8DF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0F1814; --surface:#17231E; --surface2:#1D2B24; --ink:#E3EAE4; --muted:#93A29A; --line:#28362E;
+      --primary:#4E9B80; --primary-soft:#1E332B; --primary-ink:#0F1814; --deep:#0B120F;
+      --accent:#D9964F; --accent-soft:#33271A; --ok:#5BAE7F; --ok-soft:#1B2F24; --warn:#D3A045; --warn-soft:#332A17;
+      --crit:#D46A57; --crit-soft:#361F1B; --voc:#B79AD6; --voc-soft:#2C2138; --backdrop:#0A100D;}
+  }
+  :root[data-theme="light"]{--bg:#F4F3EC; --surface:#FFFFFF; --surface2:#EDEDE3; --ink:#1C2B27; --muted:#5C6B64; --line:#E0E1D5;
+    --primary:#2F6B57; --primary-soft:#E3EEE9; --primary-ink:#FFFFFF; --deep:#14251F; --accent:#C77B33; --accent-soft:#F5E8DA;
+    --ok:#2E7D4F; --ok-soft:#E1EFE5; --warn:#A66A0E; --warn-soft:#F6ECD7; --crit:#B3402F; --crit-soft:#F6E2DE;
+    --voc:#7A4FA3; --voc-soft:#EEE6F6; --backdrop:#E9E8DF;}
+  :root[data-theme="dark"]{--bg:#0F1814; --surface:#17231E; --surface2:#1D2B24; --ink:#E3EAE4; --muted:#93A29A; --line:#28362E;
+    --primary:#4E9B80; --primary-soft:#1E332B; --primary-ink:#0F1814; --deep:#0B120F; --accent:#D9964F; --accent-soft:#33271A;
+    --ok:#5BAE7F; --ok-soft:#1B2F24; --warn:#D3A045; --warn-soft:#332A17; --crit:#D46A57; --crit-soft:#361F1B;
+    --voc:#B79AD6; --voc-soft:#2C2138; --backdrop:#0A100D;}
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--backdrop);font-family:var(--font);color:var(--ink);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:26px 12px}
+  .cap{font-size:12.5px;color:var(--muted);margin-bottom:14px;text-align:center;max-width:420px}
+  .cap b{color:var(--ink)}
+
+  .phone{width:390px;max-width:100%;height:760px;background:var(--bg);border-radius:34px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.18);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  @media (max-width:430px){body{padding:0}.phone{height:100vh;border-radius:0;border:0}.cap{display:none}}
+
+  .screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+  .screen.on{display:flex}
+  .scroll{flex:1;overflow-y:auto;padding:16px 16px 90px}
+  .top{padding:14px 16px 12px;background:var(--bg);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+  .top h1{font-size:17px;margin:0;font-weight:700;flex:1}
+  .top .sub{font-size:11.5px;color:var(--muted);font-weight:400;display:block}
+  .back{border:0;background:var(--surface2);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0}
+  .bell{margin-left:auto;font-size:18px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,37,31,.06)}
+  .card.tap{cursor:pointer}
+  .card.tap:active{transform:scale(.985)}
+  .card h3{margin:0 0 3px;font-size:14.5px}
+  .card p{margin:0;font-size:12.5px;color:var(--muted)}
+  .card .meta{font-size:11.5px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between}
+  .cta{border:1.5px solid var(--accent);background:var(--accent-soft)}
+  .link{color:var(--primary);font-weight:600;font-size:12.5px}
+
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+  .p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-crit{background:var(--crit-soft);color:var(--crit)} .p-mut{background:var(--surface2);color:var(--muted)}
+  .p-acc{background:var(--accent-soft);color:var(--accent)} .p-voc{background:var(--voc-soft);color:var(--voc)}
+
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;background:var(--primary);color:var(--primary-ink);font-family:inherit}
+  .btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+  .btn.sm{width:auto;padding:8px 14px;font-size:12.5px;border-radius:9px;display:inline-block}
+  .input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--ink);margin-bottom:10px}
+  label.f{font-size:12px;color:var(--muted);font-weight:600;display:block;margin:8px 0 5px;letter-spacing:.3px}
+
+  .tabs{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(12px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+  .tabs button svg{width:21px;height:21px}
+  .tabs button.on{color:var(--primary)}
+  .tabs.hidden{display:none}
+
+  .hero-login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
+  .logo-mark{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#2F6B57,#4E9B80);display:grid;place-items:center;margin:0 auto 14px}
+  .brand{text-align:center;font-size:24px;font-weight:800;letter-spacing:.2px}
+  .brand small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px}
+  .code-row{display:flex;gap:10px;justify-content:center;margin:18px 0}
+  .code-box{width:52px;height:60px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:24px;font-weight:800}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+  .steps{display:flex;align-items:center;gap:4px;margin:10px 0 4px;font-size:10.5px;color:var(--muted);font-weight:600}
+  .steps i{flex:1;height:4px;border-radius:4px;background:var(--surface2)}
+  .steps i.done{background:var(--primary)}
+
+  .msgs{display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:13.5px;background:var(--surface);border:1px solid var(--line)}
+  .msg.mine{align-self:flex-end;background:var(--primary);color:var(--primary-ink);border:0}
+  .msg time{display:block;font-size:10px;opacity:.65;margin-top:2px}
+  .composer{position:absolute;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .composer input{flex:1;border:1.5px solid var(--line);border-radius:99px;padding:10px 15px;font-family:inherit;font-size:13.5px;background:var(--bg);color:var(--ink)}
+  .composer .send{border:0;border-radius:50%;width:42px;height:42px;background:var(--primary);color:var(--primary-ink);font-size:16px;cursor:pointer}
+
+  .opt-btn{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px;font-size:13.5px;font-family:inherit;margin-bottom:8px;cursor:pointer}
+  .opt-btn.sel{border-color:var(--primary);background:var(--primary-soft);font-weight:700}
+  .q{font-size:14.5px;font-weight:700;margin:14px 0 8px}
+
+  .menu-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:14.5px;font-weight:600}
+  .menu-item small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .menu-item .ico{width:38px;height:38px;border-radius:10px;background:var(--primary-soft);display:grid;place-items:center;font-size:17px;flex-shrink:0}
+  .menu-item .chev{margin-left:auto;color:var(--muted)}
+
+  .ok-big{width:74px;height:74px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:34px;margin:40px auto 16px}
+  .center{text-align:center}
+</style>
+
+<p class="cap"><b>La Buena Vecindad · app del vecino</b> — mockup navegable. Flujo: código de acceso → inicio → módulos. María Rojas (vocería, JJVV Los Boldos). Datos ficticios.</p>
+
+<div class="phone">
+
+  <!-- ========== LOGIN ========== -->
+  <section class="screen on" id="s-login">
+    <div class="hero-login">
+      <div class="logo-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-4.5-6-9a6 6 0 1 1 12 0c0 4.5-6 9-6 9z"/><circle cx="12" cy="11" r="2.4"/></svg></div>
+      <div class="brand">La Buena Vecindad<small>El canal con la empresa de tu territorio</small></div>
+      <div style="height:26px"></div>
+      <label class="f">Tu teléfono o correo</label>
+      <input class="input" value="+56 9 8877 2211" readonly>
+      <button class="btn" onclick="go('s-code')">Recibir código de acceso</button>
+      <p class="hint">Te llegará por WhatsApp o SMS.<br>Sin contraseñas que recordar.</p>
+      <div style="height:18px"></div>
+      <button class="btn ghost" onclick="go('s-code')">Primera vez: tengo un código de comunidad</button>
+    </div>
+  </section>
+
+  <!-- ========== CÓDIGO ========== -->
+  <section class="screen" id="s-code">
+    <div class="hero-login">
+      <div class="brand" style="font-size:19px">Ingresa el código<small>Lo enviamos al +56 9 •••• 2211</small></div>
+      <div class="code-row">
+        <div class="code-box">4</div><div class="code-box">8</div><div class="code-box">1</div><div class="code-box">3</div>
+      </div>
+      <button class="btn" onclick="go('s-home','t-home')">Entrar</button>
+      <p class="hint">¿No llegó? Reenviar en 0:24</p>
+    </div>
+  </section>
+
+  <!-- ========== INICIO ========== -->
+  <section class="screen" id="s-home">
+    <div class="top" style="border:0">
+      <div>
+        <h1>Hola, María 👋<span class="sub">JJVV Los Boldos · Faena Quebrada Honda</span></h1>
+      </div>
+      <span class="bell">🔔</span>
+    </div>
+    <div class="scroll">
+      <div class="card cta tap" onclick="go('s-poll-form','t-polls')">
+        <span class="pill p-acc">Consulta abierta</span>
+        <h3 style="margin-top:6px">Prioridades de inversión social 2027</h3>
+        <p>Tu opinión define dónde se invierte el próximo año.</p>
+        <div class="meta"><span>5 preguntas · 5 min</span><span class="link">Responder →</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-comp','t-more')">
+        <h3>Compromisos con tu comunidad</h3>
+        <p style="margin-top:6px"><span class="pill p-ok">6 al día</span> <span class="pill p-warn">2 en gestión</span> <span class="pill p-ok">4 cumplidos</span></p>
+        <div class="meta"><span>Actualizado hoy</span><span class="link">Ver todos →</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-news-det','t-news')">
+        <span class="pill p-mut">Noticia</span>
+        <h3 style="margin-top:6px">Programa de empleo local supera las 40 contrataciones</h3>
+        <div class="meta"><span>28 jul</span><span class="link">Leer →</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-acts','t-more')">
+        <span class="pill" style="background:var(--primary-soft);color:var(--primary)">Próxima actividad</span>
+        <h3 style="margin-top:6px">Mesa de diálogo: horarios de tronadura</h3>
+        <p>Jueves 6 ago · 18:30 · sede JJVV</p>
+        <div class="meta"><span>12 inscritos</span><span class="link">Inscribirme →</span></div>
+      </div>
+      <button class="btn" onclick="go('s-req-new','t-reqs')">+ Nueva solicitud o reclamo</button>
+    </div>
+  </section>
+
+  <!-- ========== NOTICIAS ========== -->
+  <section class="screen" id="s-news">
+    <div class="top"><h1>Noticias<span class="sub">De tu territorio</span></h1></div>
+    <div class="scroll">
+      <div class="card tap" onclick="go('s-news-det','t-news')">
+        <h3>Programa de empleo local supera las 40 contrataciones</h3>
+        <p>Avance del compromiso de contratación de mano de obra local…</p>
+        <div class="meta"><span>28 jul · Quebrada Honda</span><span class="link">Leer →</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-news-det','t-news')">
+        <h3>Monitoreo hídrico participativo: resultados del 2° trimestre</h3>
+        <p>Muestreo conjunto con la Asociación de Regantes. Incluye informe.</p>
+        <div class="meta"><span>15 jul · 📎 informe adjunto</span><span class="link">Leer →</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-news-det','t-news')">
+        <h3>Calendario de mantención del camino sector El Espino</h3>
+        <p>Plan de mitigación de polvo comprometido con el Comité de Agua.</p>
+        <div class="meta"><span>02 jul</span><span class="link">Leer →</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-news-det">
+    <div class="top"><button class="back" onclick="go('s-news','t-news')">‹</button><h1>Noticia</h1></div>
+    <div class="scroll">
+      <span class="pill p-mut">28 jul · Faena Quebrada Honda</span>
+      <h2 style="font-size:19px;line-height:1.3;margin:10px 0">Programa de empleo local supera las 40 contrataciones del sector</h2>
+      <p style="font-size:14px;color:var(--muted)">Durante el primer semestre, 42 personas de Quebrada Honda y Los Boldos se integraron a la faena y a empresas contratistas, cumpliendo el 84% de la meta anual del compromiso de empleo local…</p>
+      <div class="card" style="margin-top:14px">
+        <h3>📎 Adjuntos</h3>
+        <p class="link" style="margin-top:6px">Listado de oficios con vacantes abiertas (PDF)</p>
+      </div>
+      <div class="card cta tap" onclick="go('s-req-new','t-reqs')">
+        <h3>¿Te quedó una duda?</h3>
+        <p>Escríbenos una solicitud y te respondemos con plazo definido.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SOLICITUDES ========== -->
+  <section class="screen" id="s-reqs">
+    <div class="top"><h1>Mis solicitudes</h1></div>
+    <div class="scroll">
+      <button class="btn" style="margin-bottom:14px" onclick="go('s-req-new','t-reqs')">+ Nueva solicitud o reclamo</button>
+      <div class="card tap" onclick="go('s-req-det','t-reqs')">
+        <div class="meta" style="margin:0 0 4px"><span><b style="color:var(--ink)">Caso 2026-117</b></span><span class="pill p-warn">En gestión</span></div>
+        <h3>Horario de tronaduras coincide con entrada del colegio</h3>
+        <div class="steps"><i class="done"></i><i class="done"></i><i></i><i></i></div>
+        <div class="meta"><span>Ingresado 29 jul</span><span>Respuesta máx.: 05 ago</span></div>
+      </div>
+      <div class="card tap" onclick="go('s-req-det','t-reqs')">
+        <div class="meta" style="margin:0 0 4px"><span><b style="color:var(--ink)">Caso 2026-098</b></span><span class="pill p-ok">Respondido</span></div>
+        <h3>Luminaria apagada en camino de acceso</h3>
+        <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+        <div class="meta"><span>Cerrado 12 jul</span><span>Tu evaluación: ★★★★☆</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-req-new">
+    <div class="top"><button class="back" onclick="go('s-reqs','t-reqs')">‹</button><h1>Nueva solicitud</h1></div>
+    <div class="scroll">
+      <label class="f">Tipo</label>
+      <div>
+        <button class="opt-btn sel" onclick="selGroup(this)">📣 Reclamo</button>
+        <button class="opt-btn" onclick="selGroup(this)">❓ Consulta</button>
+        <button class="opt-btn" onclick="selGroup(this)">🙏 Solicitud</button>
+        <button class="opt-btn" onclick="selGroup(this)">👏 Reconocimiento</button>
+      </div>
+      <label class="f">¿Qué está pasando?</label>
+      <textarea class="input" rows="3" placeholder="Cuéntanos con tus palabras… también puedes grabar un audio 🎤"></textarea>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn ghost sm">📷 Foto</button>
+        <button class="btn ghost sm">🎤 Audio</button>
+        <button class="btn ghost sm">📍 Ubicación</button>
+      </div>
+      <div class="card" style="background:var(--surface2);border:0"><p>Al enviar recibirás un <b>N.º de caso</b> y un plazo máximo de primera respuesta de <b>5 días hábiles</b>.</p></div>
+      <button class="btn" onclick="go('s-req-ok','t-reqs')">Enviar</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-req-ok">
+    <div class="scroll center">
+      <div class="ok-big">✓</div>
+      <h2 style="margin:0 0 6px">Recibimos tu solicitud</h2>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 4px">Tu número de caso es</p>
+      <p style="font-size:26px;font-weight:800;margin:0 0 10px">2026-121</p>
+      <p style="color:var(--muted);font-size:13.5px;max-width:280px;margin:0 auto 22px">Primera respuesta a más tardar el <b style="color:var(--ink)">06 ago</b>. Te avisaremos por WhatsApp en cada avance.</p>
+      <button class="btn" style="max-width:260px;margin:0 auto" onclick="go('s-reqs','t-reqs')">Ver mis solicitudes</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-req-det">
+    <div class="top"><button class="back" onclick="go('s-reqs','t-reqs')">‹</button><h1>Caso 2026-117</h1></div>
+    <div class="scroll">
+      <span class="pill p-warn">En gestión</span>
+      <h2 style="font-size:17px;margin:10px 0 4px">Horario de tronaduras coincide con entrada del colegio</h2>
+      <p style="font-size:13px;color:var(--muted)">Reclamo · ingresado el 29 jul vía app</p>
+      <div class="card" style="margin-top:14px">
+        <h3>Seguimiento</h3>
+        <p style="margin-top:8px">✓ <b>Recibido</b> — 29 jul 09:41<br>
+        ✓ <b>Derivado a Operaciones</b> — 29 jul 12:10<br>
+        ● <b>En gestión</b> — evaluando alternativas de horario<br>
+        ○ Respuesta — compromiso: máx. 05 ago</p>
+      </div>
+      <div class="card">
+        <h3>Mensaje del equipo</h3>
+        <p style="margin-top:6px">"Estamos evaluando dos alternativas de horario con Operaciones. Llevaremos la propuesta a la mesa del jueves."</p>
+        <div class="meta"><span>Asuntos Comunitarios</span><span>30 jul</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONSULTAS ========== -->
+  <section class="screen" id="s-polls">
+    <div class="top"><h1>Consultas<span class="sub">Tu opinión</span></h1></div>
+    <div class="scroll">
+      <div class="card cta tap" onclick="go('s-poll-form','t-polls')">
+        <span class="pill p-acc">Abierta</span>
+        <h3 style="margin-top:6px">Prioridades de inversión social 2027</h3>
+        <p>5 preguntas · 5 min · anónima</p>
+        <div class="meta"><span>Cierra 15 ago</span><span class="link">Responder →</span></div>
+      </div>
+      <div class="card">
+        <span class="pill p-mut">Ya respondiste</span>
+        <h3 style="margin-top:6px">Horarios de tronadura preferentes</h3>
+        <p>Gracias por participar. Resultados: 12 ago.</p>
+      </div>
+      <div class="card tap">
+        <span class="pill p-ok">Resultados publicados</span>
+        <h3 style="margin-top:6px">Evaluación mesa de diálogo Q2</h3>
+        <p>143 respuestas · 78% evaluó positivo.</p>
+        <div class="meta"><span>Cerrada 30 jun</span><span class="link">Ver qué haremos →</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-poll-form">
+    <div class="top"><button class="back" onclick="go('s-polls','t-polls')">‹</button><h1>Prioridades 2027<span class="sub">Pregunta 1 de 5 · anónima</span></h1></div>
+    <div class="scroll">
+      <p class="q">Si la inversión del próximo año pudiera partir por un solo ámbito, ¿cuál elegirías para tu comunidad?</p>
+      <button class="opt-btn" onclick="selGroup(this)">Mejoramiento de caminos y accesos</button>
+      <button class="opt-btn" onclick="selGroup(this)">Becas y capacitación en oficios</button>
+      <button class="opt-btn" onclick="selGroup(this)">Infraestructura deportiva y comunitaria</button>
+      <button class="opt-btn" onclick="selGroup(this)">Apoyo a emprendimiento local</button>
+      <div style="height:10px"></div>
+      <button class="btn" onclick="go('s-poll-ok','t-polls')">Siguiente</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-poll-ok">
+    <div class="scroll center">
+      <div class="ok-big">🙌</div>
+      <h2 style="margin:0 0 8px">¡Gracias por participar!</h2>
+      <p style="color:var(--muted);font-size:13.5px;max-width:280px;margin:0 auto 8px">Tu respuesta quedó registrada de forma anónima.</p>
+      <p style="color:var(--muted);font-size:13.5px;max-width:280px;margin:0 auto 22px">Los resultados y <b style="color:var(--ink)">qué se hará con ellos</b> se publicarán aquí el <b style="color:var(--ink)">22 de agosto</b>.</p>
+      <button class="btn" style="max-width:260px;margin:0 auto" onclick="go('s-home','t-home')">Volver al inicio</button>
+    </div>
+  </section>
+
+  <!-- ========== MÁS ========== -->
+  <section class="screen" id="s-more">
+    <div class="top"><h1>Más</h1></div>
+    <div class="scroll">
+      <div class="menu-item" onclick="go('s-comp','t-more')"><span class="ico">🤝</span><span>Compromisos<small>Acuerdos de la empresa con tu comunidad</small></span><span class="chev">›</span></div>
+      <div class="menu-item" onclick="go('s-acts','t-more')"><span class="ico">📅</span><span>Actividades y mesas<small>Calendario, inscripciones y actas</small></span><span class="chev">›</span></div>
+      <div class="menu-item" onclick="go('s-chat','t-more')"><span class="ico">💬</span><span>Mensajería directa <span class="pill p-voc">Vocería</span><small>Canal con Asuntos Comunitarios</small></span><span class="chev">›</span></div>
+      <div class="menu-item" onclick="go('s-denuncia','t-more')"><span class="ico">🛡️</span><span>Canal de denuncias<small>Anónimo y protegido — Ley 21.595</small></span><span class="chev">›</span></div>
+      <div class="menu-item" onclick="go('s-profile','t-more')"><span class="ico">👤</span><span>Mi cuenta<small>Datos, notificaciones y privacidad</small></span><span class="chev">›</span></div>
+    </div>
+  </section>
+
+  <!-- ========== COMPROMISOS ========== -->
+  <section class="screen" id="s-comp">
+    <div class="top"><button class="back" onclick="go('s-more','t-more')">‹</button><h1>Compromisos<span class="sub">Con la JJVV Los Boldos</span></h1></div>
+    <div class="scroll">
+      <div class="card">
+        <div class="meta" style="margin:0 0 4px"><span>Acordado 23 jul · mesa de trabajo</span><span class="pill p-warn">En gestión</span></div>
+        <h3>Ventanas horarias de tronadura</h3>
+        <p>Propuesta de nuevos horarios · respuesta: 05 ago.</p>
+      </div>
+      <div class="card">
+        <div class="meta" style="margin:0 0 4px"><span>Convenio 08 jul</span><span class="pill p-warn">Reprogramado</span></div>
+        <h3>Sala multiuso Escuela G-114</h3>
+        <p>Nueva fecha: septiembre. <span class="link">Ver explicación del cambio →</span></p>
+      </div>
+      <div class="card">
+        <div class="meta" style="margin:0 0 4px"><span>Cerrado 30 jun</span><span class="pill p-ok">Cumplido</span></div>
+        <h3>Mejora camino sector El Espino</h3>
+        <p><span class="link">Ver fotos y acta de cierre 📎</span></p>
+      </div>
+      <div class="card" style="background:var(--surface2);border:0">
+        <p>Cada compromiso muestra qué se acordó, con quién, el plazo, su estado y la evidencia. Los retrasos se explican — no se esconden.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ACTIVIDADES ========== -->
+  <section class="screen" id="s-acts">
+    <div class="top"><button class="back" onclick="go('s-more','t-more')">‹</button><h1>Actividades y mesas</h1></div>
+    <div class="scroll">
+      <div class="card cta">
+        <span class="pill p-acc">Próxima</span>
+        <h3 style="margin-top:6px">Mesa de diálogo: horarios de tronadura</h3>
+        <p>Jueves 6 ago · 18:30 · sede JJVV Los Boldos</p>
+        <div style="margin-top:10px"><button class="btn sm" id="insBtn" onclick="toggleIns()">Inscribirme</button></div>
+      </div>
+      <div class="card">
+        <h3>Taller de oficios: postulación a becas</h3>
+        <p>12 ago · 10:00 · cupos limitados</p>
+        <div class="meta"><span>Faena Quebrada Honda</span><span class="link">Inscribirme →</span></div>
+      </div>
+      <div class="card">
+        <span class="pill p-mut">Realizada</span>
+        <h3 style="margin-top:6px">Mesa trimestral · 25 jun</h3>
+        <p><span class="link">📎 Descargar acta y acuerdos</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CHAT VOCERÍA ========== -->
+  <section class="screen" id="s-chat">
+    <div class="top"><button class="back" onclick="go('s-more','t-more')">‹</button><h1>Asuntos Comunitarios<span class="sub">Canal de vocería · Cía. Minera Andesita</span></h1><span class="pill p-voc">Vocería</span></div>
+    <div class="scroll" id="chatScroll" style="padding-bottom:120px">
+      <div class="msgs" id="chatMsgs">
+        <div class="msg">Buenos días María. Sobre el caso 2026-117: le proponemos dos alternativas de horario de tronadura para revisar en la mesa del jueves.<time>09:52</time></div>
+        <div class="msg mine">Perfecto, las reviso con la directiva y llevamos una postura el jueves.<time>10:05</time></div>
+        <div class="msg">Excelente. Cualquier acuerdo quedará registrado como compromiso visible para toda la comunidad.<time>10:06</time></div>
+      </div>
+    </div>
+    <div class="composer">
+      <input type="text" id="chatInput" placeholder="Escribir mensaje…">
+      <button class="send" onclick="sendMsg()">➤</button>
+    </div>
+  </section>
+
+  <!-- ========== CANAL DE DENUNCIAS ========== -->
+  <section class="screen" id="s-denuncia">
+    <div class="top"><button class="back" onclick="go('s-more','t-more')">‹</button><h1>Canal de denuncias<span class="sub">Confidencial · Ley 21.595</span></h1></div>
+    <div class="scroll">
+      <div class="card" style="border:1.5px solid var(--primary)">
+        <p style="font-size:13px">🛡️ Este canal es <b>confidencial y separado</b> de las solicitudes. Puedes denunciar de forma <b>100% anónima</b> — la ley prohíbe cualquier represalia contra quien denuncia de buena fe.</p>
+      </div>
+      <label class="f">¿Qué quieres denunciar?</label>
+      <div>
+        <button class="opt-btn" onclick="selGroup(this)">🌎 Daño ambiental</button>
+        <button class="opt-btn" onclick="selGroup(this)">💰 Soborno o cohecho</button>
+        <button class="opt-btn" onclick="selGroup(this)">⚠️ Acoso o maltrato</button>
+        <button class="opt-btn" onclick="selGroup(this)">🤝 Conflicto de interés</button>
+        <button class="opt-btn" onclick="selGroup(this)">❓ Otro</button>
+      </div>
+      <label class="f">¿Cómo quieres denunciar?</label>
+      <div>
+        <button class="opt-btn sel" onclick="selGroup(this)">🕶 De forma anónima</button>
+        <button class="opt-btn" onclick="selGroup(this)">👤 Con mis datos</button>
+      </div>
+      <label class="f">Relata los hechos</label>
+      <textarea class="input" rows="4" placeholder="Qué ocurrió, dónde y cuándo. También puedes grabar un audio 🎤"></textarea>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn ghost sm">📷 Foto</button>
+        <button class="btn ghost sm">🎤 Audio</button>
+        <button class="btn ghost sm">📎 Archivo</button>
+      </div>
+      <button class="btn" onclick="go('s-denuncia-ok','t-more')">Enviar denuncia</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-denuncia-ok">
+    <div class="scroll center">
+      <div class="ok-big">🛡️</div>
+      <h2 style="margin:0 0 6px">Denuncia recibida</h2>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 4px">Tu código de seguimiento es</p>
+      <p style="font-size:26px;font-weight:800;margin:0 0 10px;letter-spacing:1px">DN-7K2Q-84</p>
+      <p style="color:var(--muted);font-size:13.5px;max-width:290px;margin:0 auto 22px"><b style="color:var(--ink)">Guarda este código.</b> Con él puedes ver el estado de tu denuncia y responder preguntas del investigador <b style="color:var(--ink)">sin revelar tu identidad</b>.</p>
+      <button class="btn" style="max-width:260px;margin:0 auto" onclick="go('s-home','t-home')">Volver al inicio</button>
+    </div>
+  </section>
+
+  <!-- ========== PERFIL ========== -->
+  <section class="screen" id="s-profile">
+    <div class="top"><button class="back" onclick="go('s-more','t-more')">‹</button><h1>Mi cuenta</h1></div>
+    <div class="scroll">
+      <div class="card">
+        <h3>María Rojas</h3>
+        <p>JJVV Los Boldos · <span class="pill p-voc">Vocería</span></p>
+        <p style="margin-top:6px">Vinculada a: Cía. Minera Andesita · Faena Quebrada Honda</p>
+      </div>
+      <div class="card"><h3>Notificaciones</h3><p style="margin-top:6px">WhatsApp ✓ · Resumen semanal ✓ · Recordatorio de actividades ✓</p></div>
+      <div class="card"><h3>Mis datos</h3><p style="margin-top:6px" class="link">Ver, corregir o eliminar mis datos →</p></div>
+      <div class="card"><h3>Ayuda</h3><p style="margin-top:6px">Cómo funciona La Buena Vecindad · Contacto directo</p></div>
+      <button class="btn ghost" onclick="go('s-login')">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <!-- ========== TABS ========== -->
+  <nav class="tabs hidden" id="tabs">
+    <button id="t-home" onclick="go('s-home','t-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</button>
+    <button id="t-news" onclick="go('s-news','t-news')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v14H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>Noticias</button>
+    <button id="t-reqs" onclick="go('s-reqs','t-reqs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Solicitudes</button>
+    <button id="t-polls" onclick="go('s-polls','t-polls')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/></svg>Consultas</button>
+    <button id="t-more" onclick="go('s-more','t-more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más</button>
+  </nav>
+</div>
+
+<script>
+  const noTabScreens = ['s-login','s-code'];
+  function go(id, tab){
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    const tabs = document.getElementById('tabs');
+    tabs.classList.toggle('hidden', noTabScreens.includes(id));
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.id === tab));
+    document.querySelectorAll('.scroll').forEach(s => s.scrollTop = 0);
+  }
+  function selGroup(btn){
+    btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('sel', b === btn));
+  }
+  function toggleIns(){
+    const b = document.getElementById('insBtn');
+    const ins = b.textContent.includes('Inscribirme');
+    b.textContent = ins ? '✓ Inscrita — te recordaremos por WhatsApp' : 'Inscribirme';
+  }
+  function sendMsg(){
+    const inp = document.getElementById('chatInput');
+    if(!inp.value.trim()) return;
+    const d = document.createElement('div');
+    d.className = 'msg mine';
+    d.textContent = inp.value;
+    document.getElementById('chatMsgs').appendChild(d);
+    inp.value = '';
+    const sc = document.getElementById('chatScroll');
+    sc.scrollTop = sc.scrollHeight;
+  }
+  document.getElementById('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter') sendMsg(); });
+</script>

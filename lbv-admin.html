@@ -1,0 +1,2417 @@
+<meta charset="utf-8">
+<title>La Buena Vecindad — Gestión comunitaria</title>
+<style>
+  :root{
+    --bg:#F4F3EC; --surface:#FFFFFF; --surface2:#EDEDE3;
+    --ink:#1C2B27; --muted:#5C6B64; --line:#E0E1D5;
+    --primary:#2F6B57; --primary-soft:#E3EEE9; --primary-ink:#FFFFFF;
+    --side:#14251F; --side-ink:#C9D6CE; --side-active:#1F3A30;
+    --accent:#C77B33; --accent-soft:#F5E8DA;
+    --ok:#2E7D4F; --ok-soft:#E1EFE5; --warn:#A66A0E; --warn-soft:#F6ECD7; --crit:#B3402F; --crit-soft:#F6E2DE;
+    --radius:10px;
+    --font-ui:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --font-serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --shadow:0 1px 3px rgba(20,37,31,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0F1814; --surface:#17231E; --surface2:#1D2B24;
+      --ink:#E3EAE4; --muted:#93A29A; --line:#28362E;
+      --primary:#4E9B80; --primary-soft:#1E332B; --primary-ink:#0F1814;
+      --side:#0B120F; --side-ink:#AFBEB5; --side-active:#1C2F27;
+      --accent:#D9964F; --accent-soft:#33271A;
+      --ok:#5BAE7F; --ok-soft:#1B2F24; --warn:#D3A045; --warn-soft:#332A17; --crit:#D46A57; --crit-soft:#361F1B;
+      --shadow:0 1px 3px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F4F3EC; --surface:#FFFFFF; --surface2:#EDEDE3;
+    --ink:#1C2B27; --muted:#5C6B64; --line:#E0E1D5;
+    --primary:#2F6B57; --primary-soft:#E3EEE9; --primary-ink:#FFFFFF;
+    --side:#14251F; --side-ink:#C9D6CE; --side-active:#1F3A30;
+    --accent:#C77B33; --accent-soft:#F5E8DA;
+    --ok:#2E7D4F; --ok-soft:#E1EFE5; --warn:#A66A0E; --warn-soft:#F6ECD7; --crit:#B3402F; --crit-soft:#F6E2DE;
+    --shadow:0 1px 3px rgba(20,37,31,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1814; --surface:#17231E; --surface2:#1D2B24;
+    --ink:#E3EAE4; --muted:#93A29A; --line:#28362E;
+    --primary:#4E9B80; --primary-soft:#1E332B; --primary-ink:#0F1814;
+    --side:#0B120F; --side-ink:#AFBEB5; --side-active:#1C2F27;
+    --accent:#D9964F; --accent-soft:#33271A;
+    --ok:#5BAE7F; --ok-soft:#1B2F24; --warn:#D3A045; --warn-soft:#332A17; --crit:#D46A57; --crit-soft:#361F1B;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-ui);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5}
+  button{font-family:inherit}
+  .app{display:flex;min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .side{width:232px;flex-shrink:0;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:20px 12px;position:sticky;top:0;height:100vh}
+  .logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+  .logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2F6B57,#4E9B80);display:grid;place-items:center;flex-shrink:0}
+  .logo-mark svg{display:block}
+  .logo-name{font-weight:700;font-size:14px;letter-spacing:.2px;color:#fff;line-height:1.15}
+  .logo-sub{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;opacity:.55}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:var(--side-ink);padding:9px 12px;border-radius:8px;font-size:14px;cursor:pointer;text-align:left}
+  .nav button:hover{background:rgba(255,255,255,.06)}
+  .nav button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .nav button.on{background:var(--side-active);color:#fff;font-weight:600}
+  .nav button.on .ic{color:var(--accent)}
+  .ic{width:18px;height:18px;flex-shrink:0;opacity:.9}
+  .side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;opacity:.65;line-height:1.45}
+
+  /* ---------- Shell ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .ctx{display:flex;flex-direction:column}
+  .ctx b{font-size:14.5px}
+  .ctx span{font-size:12px;color:var(--muted)}
+  .topbar .spacer{flex:1}
+  .demo-tag{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:99px;font-weight:600}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .proj-sel{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:240px}
+  .proj-sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .content{padding:26px 28px 48px;max-width:1180px;width:100%;margin:0 auto}
+
+  .view{display:none}
+  .view.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.view.on{animation:none}}
+
+  h1{font-size:21px;margin:0 0 4px;font-weight:700;text-wrap:balance}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  h2{font-size:15px;margin:0 0 12px;font-weight:700}
+
+  /* ---------- Cards & primitives ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .kpi .lbl{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .val{font-size:27px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi .trend{font-size:12.5px}
+  .up{color:var(--ok)} .down{color:var(--crit)} .flat{color:var(--muted)}
+  .pill{display:inline-block;padding:2.5px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+  .p-ok{background:var(--ok-soft);color:var(--ok)}
+  .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-crit{background:var(--crit-soft);color:var(--crit)}
+  .p-mut{background:var(--surface2);color:var(--muted)}
+  .p-acc{background:var(--accent-soft);color:var(--accent)}
+  .p-pri{background:var(--primary-soft);color:var(--primary)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .bar{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+  .bar i.b-warn{background:var(--warn)} .bar i.b-crit{background:var(--crit)} .bar i.b-acc{background:var(--accent)}
+  .btn{border:0;border-radius:8px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;background:var(--primary);color:var(--primary-ink)}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .row{display:flex;align-items:center;gap:10px}
+  .scroll-x{overflow-x:auto}
+
+  /* ---------- Dashboard ---------- */
+  .dash-mid{grid-template-columns:1.4fr 1fr;margin-top:14px}
+  .sem-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .sem-row:last-child{border-bottom:0}
+  .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+  .d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-crit{background:var(--crit)}
+  .sem-row .who{flex:1;min-width:0}
+  .sem-row .who b{display:block;font-size:13.5px}
+  .sem-row .who span{font-size:12px;color:var(--muted)}
+  .feed{list-style:none;margin:0;padding:0}
+  .feed li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .feed li:last-child{border-bottom:0}
+  .feed time{color:var(--muted);flex-shrink:0;width:64px;font-variant-numeric:tabular-nums}
+
+  /* ---------- Actores ---------- */
+  .matrix-wrap{grid-template-columns:1.15fr 1fr}
+  .matrix{position:relative;aspect-ratio:1.25;border:1px solid var(--line);border-radius:var(--radius);background:
+    linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat, var(--surface)}
+  .q-lbl{position:absolute;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .actor{position:absolute;transform:translate(-50%,-50%);background:var(--surface);border:1.5px solid var(--primary);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow)}
+  .actor.contra{border-color:var(--crit)} .actor.neutro{border-color:var(--warn)}
+  .axis{position:absolute;font-size:10.5px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--primary);margin-right:5px;vertical-align:-1px}
+  .leg .lc{border-color:var(--crit)} .leg .ln{border-color:var(--warn)}
+
+  /* ---------- Formularios (sub-vistas) ---------- */
+  .fl{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase;display:block;margin:10px 0 5px}
+  .fin{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font-family:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
+  .selchip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;margin:0 6px 6px 0}
+  .selchip.sel{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+  .subhead{display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+  .backbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;flex-shrink:0}
+  .row-click{cursor:pointer}
+  .row-click:hover td{background:var(--primary-soft)}
+  .link{color:var(--primary);font-weight:600;font-size:12px}
+  .fich{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px;margin:0}
+  .fich dt{color:var(--muted);font-size:12px;letter-spacing:.3px;text-transform:uppercase;font-weight:600;padding-top:1px}
+  .fich dd{margin:0}
+  .tri{grid-template-columns:repeat(3,1fr)}
+  .pillar .tag{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .pillar b{display:block;font-size:14.5px;margin:4px 0 4px}
+  .pillar p{font-size:12.5px;color:var(--muted);margin:0}
+  .esc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+
+  /* ---------- Checklist (documentos / expedientes) ---------- */
+  .task{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:baseline}
+  .task:last-child{border-bottom:0}
+  .task .st{flex-shrink:0;width:18px;text-align:center;font-weight:800}
+  .st.done{color:var(--ok)} .st.doing{color:var(--warn)} .st.todo{color:var(--muted)}
+  .task .tx{flex:1}
+  .task .tx small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+
+  /* ---------- Kanban (Plan de trabajo) ---------- */
+  .kb-wrap{overflow-x:auto;padding-bottom:8px}
+  .kb{display:flex;gap:12px;align-items:flex-start;min-width:min-content}
+  .kb-col{width:252px;flex-shrink:0;background:var(--surface2);border-radius:12px;padding:10px}
+  .kb-col h3{margin:2px 4px 10px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .kb-title{cursor:text;outline:none;border-radius:4px;padding:1px 4px;flex:1;min-width:0}
+  .kb-title[contenteditable="true"]{background:var(--surface);box-shadow:0 0 0 2px var(--primary)}
+  .kb-acts{display:flex;gap:1px}
+  .kb-act{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11.5px;padding:2px 4px;border-radius:4px;line-height:1;font-family:inherit}
+  .kb-act:hover{background:var(--surface);color:var(--ink)}
+  .kb-move{cursor:grab}
+  .kb-col.dragging{opacity:.55}
+  .kb-count{background:var(--surface);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+  .kb-cards{min-height:30px}
+  .kb-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px;box-shadow:var(--shadow);cursor:grab}
+  .kb-card:active{cursor:grabbing}
+  .kb-card.dragging{opacity:.45}
+  .kb-card b{display:block;font-size:13px;margin-bottom:6px;line-height:1.35}
+  .kb-card.pri-a{border-left:3px solid var(--crit)}
+  .kb-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted)}
+  .pav{width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-size:9.5px;display:grid;place-items:center;font-weight:700;margin-left:auto}
+  .kb-col.dragover{outline:2px dashed var(--primary);outline-offset:2px}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,18,15,.5);display:none;place-items:center;z-index:60;padding:16px}
+  .modal-bg.on{display:grid}
+  .modal{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:600px){.frow{grid-template-columns:1fr}}
+  #ntSubs li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+  #ntSubs li:last-child{border-bottom:0}
+  #ntSubs .rm{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}
+  .qcard{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .qcard .pill{flex-shrink:0}
+
+  /* ---------- Blog ---------- */
+  .posts{grid-template-columns:repeat(3,1fr)}
+  .post .ph{height:110px;border-radius:8px;margin-bottom:12px;background:linear-gradient(135deg,var(--primary-soft),var(--surface2))}
+  .post .ph.g2{background:linear-gradient(135deg,var(--accent-soft),var(--surface2))}
+  .post .ph.g3{background:linear-gradient(135deg,var(--surface2),var(--primary-soft))}
+  .post h3{font-family:var(--font-serif);font-size:16.5px;margin:8px 0 6px;line-height:1.3;font-weight:600;text-wrap:balance}
+  .post p{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .post .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+
+  /* ---------- Consultas ---------- */
+  .enc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .opt{margin-bottom:11px}
+  .opt .row1{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .opt .row1 b{font-weight:600}
+  .split{grid-template-columns:1fr 1fr;align-items:start}
+
+  /* ---------- Presupuesto ---------- */
+  .bud-top{grid-template-columns:1.2fr .8fr;align-items:stretch}
+  .big-bar{height:14px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+  .big-bar i{display:block;height:100%;background:var(--primary)}
+  .bud-note{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- Mensajería ---------- */
+  .chat{display:grid;grid-template-columns:280px 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);min-height:460px}
+  .convs{border-right:1px solid var(--line);background:var(--surface)}
+  .conv{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .conv.on{background:var(--primary-soft)}
+  .conv b{font-size:13.5px;display:flex;justify-content:space-between}
+  .conv b time{font-size:11px;color:var(--muted);font-weight:400}
+  .conv p{margin:3px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thread{display:flex;flex-direction:column}
+  .thread-head{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .msg{max-width:68%;padding:9px 13px;border-radius:12px;font-size:13.5px;background:var(--surface);border:1px solid var(--line)}
+  .msg.mine{align-self:flex-end;background:var(--primary);color:var(--primary-ink);border:0}
+  .msg time{display:block;font-size:10.5px;opacity:.65;margin-top:3px}
+  .composer{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:13.5px;background:var(--bg);color:var(--ink)}
+
+  /* ---------- Reportería ---------- */
+  .tl{list-style:none;margin:0;padding:0;position:relative}
+  .tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl li{position:relative;padding:0 0 18px 30px}
+  .tl li::before{content:"";position:absolute;left:1px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--primary)}
+  .tl li.hito::before{border-color:var(--accent)}
+  .tl .when{font-size:11.5px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;font-weight:600}
+  .tl b{display:block;font-size:14px;margin:2px 0}
+  .tl p{margin:0;font-size:13px;color:var(--muted)}
+
+  @media (max-width:900px){
+    .app{flex-direction:column}
+    .side{position:static;width:100%;height:auto;padding:12px 14px}
+    .logo{border-bottom:0;margin-bottom:8px;padding-bottom:0}
+    .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+    .nav button{white-space:nowrap;flex-shrink:0;padding:8px 12px}
+    .side-foot{display:none}
+    .kpis,.dash-mid,.matrix-wrap,.posts,.split,.bud-top,.tri{grid-template-columns:1fr}
+    .fich{grid-template-columns:1fr}
+    .chat{grid-template-columns:1fr}.convs{display:none}
+    .content{padding:18px 14px 40px}
+  }
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-4.5-6-9a6 6 0 1 1 12 0c0 4.5-6 9-6 9z"/><circle cx="12" cy="11" r="2.4"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">La Buena Vecindad</div>
+        <div class="logo-sub">Gestión comunitaria</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="dash" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button data-v="actores"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.6 14.6c2.7-.4 4.6 1 5 4.4"/></svg>Mapeo de actores</button>
+      <button data-v="erc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.2"/><rect x="10" y="4" width="5" height="10" rx="1.2"/><rect x="17" y="4" width="5" height="13" rx="1.2"/></svg>Plan de trabajo</button>
+      <button data-v="blog"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v14H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>Blog comunitario</button>
+      <button data-v="consultas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/></svg>Consultas</button>
+      <button data-v="presupuesto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.8 9.4c-.6-1-1.6-1.4-2.8-1.4-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2c1.7.3 2.8.9 2.8 2.2s-1.2 2.1-2.8 2.1c-1.3 0-2.4-.5-2.9-1.5"/></svg>Presupuesto</button>
+      <button data-v="mensajes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mensajería</button>
+      <button data-v="denuncias"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.2-3.6"/></svg>Canal de denuncias</button>
+      <button data-v="reportes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Reportería e historial</button>
+    </nav>
+    <div class="side-foot">La Buena Vecindad · mockup de producto<br>v0.1 — datos ficticios</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="ctx">
+        <b>Compañía Minera Andesita</b>
+        <span id="projRegion">5 faenas · Regiones de Coquimbo, Atacama y Antofagasta</span>
+      </div>
+      <select class="proj-sel" id="projSel" aria-label="Filtrar por proyecto">
+        <option value="all">Todos los proyectos</option>
+        <option value="qh">Faena Quebrada Honda</option>
+        <option value="cm">Faena Cerro Mocho</option>
+        <option value="sv">Faena Salar del Viento</option>
+        <option value="pl">Faena Pampa Larga</option>
+        <option value="pb">Terminal Puerto Punta Brava</option>
+      </select>
+      <div class="spacer"></div>
+      <span class="demo-tag">Demo · datos ficticios</span>
+      <div class="avatar" title="Gerencia de Asuntos Comunitarios">GC</div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view on" id="v-dash">
+        <h1>Dashboard</h1>
+        <p class="sub">Estado general de la relación con las comunidades del territorio — período enero a julio 2026.</p>
+
+        <div class="grid kpis">
+          <div class="card kpi">
+            <div class="lbl">Compromisos activos</div>
+            <div class="val" id="kv0">34</div>
+            <div class="trend up" id="kt0">28 al día · 6 con retraso</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Cumplimiento de compromisos</div>
+            <div class="val" id="kv1">82%</div>
+            <div class="trend up" id="kt1">▲ 5 pts vs. trimestre anterior</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Casos / solicitudes abiertas</div>
+            <div class="val" id="kv2">17</div>
+            <div class="trend down" id="kt2">▲ 4 esta semana · 3 críticas</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Presupuesto anual ejecutado</div>
+            <div class="val" id="kv3">58%</div>
+            <div class="trend flat" id="kt3">En línea con el avance del año (58%)</div>
+          </div>
+        </div>
+
+        <div class="grid dash-mid">
+          <div class="card">
+            <h2>Licencia social — semáforo por comunidad</h2>
+            <div class="sem-row" data-proj="qh">
+              <span class="dot d-ok"></span>
+              <div class="who"><b>Comunidad Quebrada Honda</b><span>Quebrada Honda · última mesa de diálogo hace 12 días · 9 compromisos al día</span></div>
+              <span class="pill p-ok">Estable</span>
+            </div>
+            <div class="sem-row" data-proj="qh">
+              <span class="dot d-warn"></span>
+              <div class="who"><b>Junta de Vecinos Los Boldos</b><span>Quebrada Honda · 2 compromisos con retraso · consulta de ruidos en curso</span></div>
+              <span class="pill p-warn">Atención</span>
+            </div>
+            <div class="sem-row" data-proj="qh">
+              <span class="dot d-crit"></span>
+              <div class="who"><b>Comité de Agua Rural El Espino</b><span>Quebrada Honda · reclamo por polvo en camino sin respuesta hace 9 días</span></div>
+              <span class="pill p-crit">Crítico</span>
+            </div>
+            <div class="sem-row" data-proj="qh">
+              <span class="dot d-warn"></span>
+              <div class="who"><b>Escuela Rural G-114</b><span>Quebrada Honda · entrega de sala multiuso reprogramada para septiembre</span></div>
+              <span class="pill p-warn">Atención</span>
+            </div>
+            <div class="sem-row" data-proj="cm">
+              <span class="dot d-ok"></span>
+              <div class="who"><b>Asoc. de Regantes Río Claro</b><span>Cerro Mocho · convenio de monitoreo hídrico participativo vigente</span></div>
+              <span class="pill p-ok">Estable</span>
+            </div>
+            <div class="sem-row" data-proj="cm">
+              <span class="dot d-ok"></span>
+              <div class="who"><b>Comunidad Agrícola Los Morros</b><span>Cerro Mocho · fondo concursable 2026 adjudicado y en ejecución</span></div>
+              <span class="pill p-ok">Estable</span>
+            </div>
+            <div class="sem-row" data-proj="cm">
+              <span class="dot d-warn"></span>
+              <div class="who"><b>Sindicato de Pirquineros</b><span>Cerro Mocho · negociación de convenio de coexistencia en curso</span></div>
+              <span class="pill p-warn">Atención</span>
+            </div>
+            <div class="sem-row" data-proj="sv">
+              <span class="dot d-ok"></span>
+              <div class="who"><b>Comité de Adelanto San Bartolo</b><span>Salar del Viento · convenio de proveedores locales firmado el 26 jul</span></div>
+              <span class="pill p-ok">Estable</span>
+            </div>
+            <div class="sem-row" data-proj="sv">
+              <span class="dot d-warn"></span>
+              <div class="who"><b>JJVV Villa El Salar</b><span>Salar del Viento · consulta por uso de agua industrial en curso</span></div>
+              <span class="pill p-warn">Atención</span>
+            </div>
+            <div class="sem-row" data-proj="pl">
+              <span class="dot d-ok"></span>
+              <div class="who"><b>JJVV Estación Pampa Larga</b><span>Pampa Larga · programa de becas operando con normalidad</span></div>
+              <span class="pill p-ok">Estable</span>
+            </div>
+            <div class="sem-row" data-proj="pb">
+              <span class="dot d-crit"></span>
+              <div class="who"><b>Sindicato de Pescadores Caleta Brava</b><span>Punta Brava · conflicto por tránsito de camiones; mesa de trabajo abierta</span></div>
+              <span class="pill p-crit">Crítico</span>
+            </div>
+            <div class="sem-row" data-proj="pb">
+              <span class="dot d-warn"></span>
+              <div class="who"><b>Cámara de Turismo Punta Brava</b><span>Punta Brava · solicitud de plan de temporada alta en evaluación</span></div>
+              <span class="pill p-warn">Atención</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Actividad reciente</h2>
+            <ul class="feed">
+              <li data-proj="qh"><time>Hoy 09:40</time><span>Nueva solicitud de la Junta de Vecinos Los Boldos: horario de tronaduras.</span></li>
+              <li data-proj="qh"><time>Ayer</time><span>Encuesta "Prioridades 2027" alcanzó 214 respuestas (64% de la meta).</span></li>
+              <li data-proj="qh"><time>28 jul</time><span>Publicado en el blog: avance del programa de empleo local.</span></li>
+              <li data-proj="qh"><time>27 jul</time><span>Pago registrado: beca de capacitación en oficios — $4,2 M.</span></li>
+              <li data-proj="sv"><time>26 jul</time><span>Firmado convenio de proveedores locales con el Comité de Adelanto San Bartolo.</span></li>
+              <li data-proj="cm"><time>25 jul</time><span>Mesa de diálogo con Asoc. de Regantes Río Claro: acta cargada al historial.</span></li>
+              <li data-proj="qh"><time>24 jul</time><span>Compromiso "Mejora camino sector El Espino" marcado con retraso.</span></li>
+              <li data-proj="pb"><time>23 jul</time><span>Mesa de trabajo con el Sindicato de Pescadores por tránsito de camiones.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ACTORES ============ -->
+      <section class="view" id="v-actores">
+        <div id="a-list">
+        <h1>Mapeo de actores</h1>
+        <p class="sub">Identificar, analizar, mapear y priorizar a los grupos de interés del territorio según su influencia y postura.</p>
+
+        <div class="grid matrix-wrap">
+          <div class="card">
+            <h2>Matriz influencia / postura</h2>
+            <div class="matrix">
+              <span class="q-lbl" style="top:8px;left:12px">Actuar pronto</span>
+              <span class="q-lbl" style="top:8px;right:12px">Gestión cercana y alianzas</span>
+              <span class="q-lbl" style="bottom:8px;left:12px">Monitorear</span>
+              <span class="q-lbl" style="bottom:8px;right:12px">Mantener informado</span>
+              <span class="axis" style="bottom:-20px;left:50%;transform:translateX(-50%)">Postura: en contra → a favor</span>
+              <span class="axis" style="top:50%;left:-14px;transform:rotate(-90deg) translateX(30%);transform-origin:left">Influencia →</span>
+              <span class="actor contra" data-proj="qh" style="top:20%;left:16%">Comité El Espino</span>
+              <span class="actor contra" data-proj="pb" style="top:13%;left:30%">Sind. Pescadores</span>
+              <span class="actor neutro" data-proj="qh cm" style="top:16%;left:53%">SEREMI M. Ambiente</span>
+              <span class="actor" data-proj="pl" style="top:29%;left:68%">Muni. Pampa Larga</span>
+              <span class="actor" data-proj="qh" style="top:21%;left:83%">Municipalidad</span>
+              <span class="actor" data-proj="cm" style="top:38%;left:86%">Asoc. Regantes</span>
+              <span class="actor neutro" data-proj="qh" style="top:52%;left:47%">JJVV Los Boldos</span>
+              <span class="actor" data-proj="sv" style="top:56%;left:76%">Comité San Bartolo</span>
+              <span class="actor neutro" data-proj="sv" style="top:62%;left:57%">JJVV Villa El Salar</span>
+              <span class="actor neutro" data-proj="cm" style="top:68%;left:36%">Sind. Pirquineros</span>
+              <span class="actor neutro" data-proj="qh" style="top:78%;left:48%">Medio local</span>
+              <span class="actor" data-proj="qh" style="top:72%;left:84%">Escuela G-114</span>
+              <span class="actor" data-proj="qh" style="top:82%;left:68%">Club Deportivo</span>
+              <span class="actor" data-proj="qh" style="top:88%;left:56%">Cámara Comercio</span>
+            </div>
+            <div class="leg">
+              <span><i></i>A favor</span>
+              <span><i class="ln"></i>Neutro</span>
+              <span><i class="lc"></i>En contra / crítico</span>
+            </div>
+          </div>
+
+          <div class="card scroll-x">
+            <h2>Directorio de actores</h2>
+            <table>
+              <thead><tr><th>Actor</th><th>Proyecto</th><th>Postura</th><th>Relación</th></tr></thead>
+              <tbody>
+                <tr data-proj="qh"><td><b>Comité de Agua El Espino</b></td><td>Quebrada Honda</td><td><span class="pill p-crit">Crítico</span></td><td>Diálogo</td></tr>
+                <tr data-proj="pb" class="row-click" onclick="showA('a-det')" title="Ver ficha completa"><td><b>Sind. Pescadores Caleta Brava</b> <span class="link">→ ficha</span></td><td>Punta Brava</td><td><span class="pill p-crit">Crítico</span></td><td>Diálogo</td></tr>
+                <tr data-proj="qh"><td><b>Municipalidad de La Serena Alta</b></td><td>Quebrada Honda</td><td><span class="pill p-ok">A favor</span></td><td>Colaboración</td></tr>
+                <tr data-proj="qh"><td><b>JJVV Los Boldos</b></td><td>Quebrada Honda</td><td><span class="pill p-warn">Neutro</span></td><td>Consulta</td></tr>
+                <tr data-proj="cm"><td><b>Asoc. Regantes Río Claro</b></td><td>Cerro Mocho</td><td><span class="pill p-ok">A favor</span></td><td>Colaboración</td></tr>
+                <tr data-proj="cm"><td><b>Sindicato de Pirquineros</b></td><td>Cerro Mocho</td><td><span class="pill p-warn">Neutro</span></td><td>Consulta</td></tr>
+                <tr data-proj="sv"><td><b>Comité de Adelanto San Bartolo</b></td><td>Salar del Viento</td><td><span class="pill p-ok">A favor</span></td><td>Colaboración</td></tr>
+                <tr data-proj="sv"><td><b>JJVV Villa El Salar</b></td><td>Salar del Viento</td><td><span class="pill p-warn">Neutro</span></td><td>Consulta</td></tr>
+                <tr data-proj="pl"><td><b>JJVV Estación Pampa Larga</b></td><td>Pampa Larga</td><td><span class="pill p-ok">A favor</span></td><td>Información</td></tr>
+                <tr data-proj="qh"><td><b>Escuela Rural G-114</b></td><td>Quebrada Honda</td><td><span class="pill p-ok">A favor</span></td><td>Colaboración</td></tr>
+                <tr data-proj="qh"><td><b>Radio Valle FM</b></td><td>Quebrada Honda</td><td><span class="pill p-warn">Neutro</span></td><td>Información</td></tr>
+              </tbody>
+            </table>
+            <div class="esc" style="margin-top:12px">
+              <span style="font-weight:600">Escala de involucramiento:</span>
+              <span class="pill p-mut">Seguimiento</span><span class="pill p-mut">Información</span><span class="pill p-mut">Consulta</span><span class="pill p-acc">Diálogo</span><span class="pill p-pri">Colaboración</span><span class="pill p-pri">Empoderamiento</span>
+            </div>
+            <div style="margin-top:14px"><button class="btn ghost" onclick="showA('a-new')">+ Agregar actor</button></div>
+          </div>
+        </div>
+        </div><!-- /a-list -->
+
+        <div id="a-det" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showA('a-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Sindicato de Pescadores Caleta Brava</h1>
+              <p class="sub" style="margin:0">Terminal Puerto Punta Brava · <span class="pill p-crit">Crítico</span> <span class="pill p-crit">Cuadrante: actuar pronto</span> <span class="pill p-acc">Relación: diálogo</span></p>
+            </div>
+            <div class="row">
+              <button class="btn ghost">Editar</button>
+              <button class="btn">+ Registrar interacción</button>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div>
+              <div class="card">
+                <h2>Análisis del actor</h2>
+                <dl class="fich">
+                  <dt>Tipo de actor</dt><dd>Opositor activo, con base social real (86 socios · 3 caletas)</dd>
+                  <dt>Legitimidad del reclamo</dt><dd><b>Alta</b> — el tránsito de camiones impacta directamente su actividad</dd>
+                  <dt>Voluntad de participar</dt><dd><b>Alta</b> — ha asistido a todas las mesas convocadas</dd>
+                  <dt>Influencia</dt><dd><b>Alta</b> — arrastra a la Cámara de Turismo y a medios locales</dd>
+                  <dt>Contribución</dt><dd>Conocimiento del borde costero y de los flujos de la caleta; clave para diseñar las ventanas horarias</dd>
+                </dl>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Expectativas cruzadas</h2>
+                <dl class="fich">
+                  <dt>Del actor</dt><dd>Compatibilizar el tránsito con la pesca y el turismo · compensación por afectación de temporada</dd>
+                  <dt>De la empresa</dt><dd>Operar el terminal sin bloqueos · acuerdo estable de ventanas horarias con indicadores verificables</dd>
+                  <dt>Objetivo común</dt><dd>Un borde costero operativo para ambos: logística portuaria con caleta viva</dd>
+                </dl>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Trayectoria de postura</h2>
+                <ul class="tl">
+                  <li><span class="when">mar 2026 · Neutro</span><b>Inicio de operación del terminal</b><p>Primer contacto informativo; sin reclamos formales.</p></li>
+                  <li><span class="when">may 2026 · Crítico</span><b>Aumento de frecuencia de camiones</b><p>Primer petitorio formal; postura pasa a en contra.</p></li>
+                  <li class="hito"><span class="when">jul 2026 · Crítico, en mesa</span><b>Mesa de trabajo quincenal instalada</b><p>Acuerdo preliminar de ventanas horarias (23 jul). El conflicto se canaliza.</p></li>
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Ficha de seguimiento</h2>
+                <dl class="fich">
+                  <dt>Responsable</dt><dd>Gerencia de Asuntos Comunitarios · encargada territorial Punta Brava</dd>
+                  <dt>Mecanismo</dt><dd>Mesa de trabajo quincenal + mensajería directa (vocería validada)</dd>
+                  <dt>Compromisos vigentes</dt><dd>Ventanas horarias de camiones (en gestión) · señalética y plan de seguridad vial (al día)</dd>
+                  <dt>Indicadores</dt><dd>% de viajes dentro de ventana · reclamos/mes · asistencia a mesas</dd>
+                  <dt>Inversión asociada</dt><dd>Plan de seguridad vial y señalética — línea Infraestructura comunitaria</dd>
+                  <dt>Próximo hito</dt><dd>Mesa de seguimiento — 06 ago</dd>
+                </dl>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Vínculos en la plataforma</h2>
+                <table>
+                  <tbody>
+                    <tr><td>Caso <b>2026-109</b> · tránsito de camiones</td><td><span class="pill p-warn">En gestión</span></td></tr>
+                    <tr><td>Compromiso · ventanas horarias</td><td><span class="pill p-warn">En gestión</span></td></tr>
+                    <tr><td>Compromiso · señalética vial</td><td><span class="pill p-ok">Al día</span></td></tr>
+                    <tr><td>Mesa de trabajo 23 jul · acta</td><td><span class="pill p-mut">Historial</span></td></tr>
+                    <tr><td>Consulta · plan de tránsito portuario</td><td><span class="pill p-mut">Cerrada · 77 resp.</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Relaciones con otros actores</h2>
+                <table>
+                  <tbody>
+                    <tr><td><b>Cámara de Turismo Punta Brava</b></td><td>Aliado del actor — postura coordinada</td></tr>
+                    <tr><td><b>Municipalidad</b></td><td>Actúa como mediador en la mesa</td></tr>
+                    <tr><td><b>Radio Valle FM</b></td><td>Amplifica sus vocerías</td></tr>
+                  </tbody>
+                </table>
+                <p class="bud-note" style="margin-top:10px">Mapear las relaciones entre actores evita "falsos positivos" y detecta actores fantasma: influyentes que no estaban en el radar.</p>
+              </div>
+            </div>
+          </div>
+        </div><!-- /a-det -->
+
+        <div id="a-new" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showA('a-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Agregar actor</h1>
+              <p class="sub" style="margin:0">Metodología en 4 pasos: identificar → analizar → mapear → priorizar.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div>
+              <div class="card">
+                <span style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-weight:700">Paso 1 · Identificar</span>
+                <label class="fl">Nombre de la organización</label>
+                <input class="fin" value="Comité de Adelanto Villa Los Aromos">
+                <label class="fl">Tipo de organización</label>
+                <select class="fin"><option>Comité / junta de vecinos</option><option>Sindicato / gremio</option><option>Autoridad / servicio público</option><option>Medio de comunicación</option><option>ONG / fundación</option><option>Establecimiento educacional</option></select>
+                <label class="fl">Proyecto</label>
+                <select class="fin"><option>Terminal Puerto Punta Brava</option><option>Faena Quebrada Honda</option><option>Faena Cerro Mocho</option><option>Faena Salar del Viento</option><option>Faena Pampa Larga</option></select>
+                <label class="fl">Vocería y contacto</label>
+                <input class="fin" value="Carmen Díaz · presidenta · +56 9 …">
+              </div>
+              <div class="card" style="margin-top:14px">
+                <span style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-weight:700">Paso 2 · Analizar</span>
+                <label class="fl">Postura actual</label>
+                <div><button class="selchip">A favor</button><button class="selchip sel">Neutro</button><button class="selchip">En contra</button></div>
+                <label class="fl">Influencia sobre otros actores</label>
+                <div><button class="selchip sel">Alta</button><button class="selchip">Media</button><button class="selchip">Baja</button></div>
+                <label class="fl">Legitimidad del interés</label>
+                <div><button class="selchip sel">Alta</button><button class="selchip">Media</button><button class="selchip">Baja</button></div>
+                <label class="fl">Voluntad de participar</label>
+                <div><button class="selchip">Alta</button><button class="selchip sel">Media</button><button class="selchip">Baja</button></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <span style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-weight:700">Paso 3 · Mapear</span>
+                <p class="bud-note" style="margin:8px 0 10px">Posición calculada según influencia y postura — se puede ajustar arrastrando en la matriz.</p>
+                <div class="matrix" style="aspect-ratio:1.6">
+                  <span class="q-lbl" style="top:6px;left:10px">Actuar pronto</span>
+                  <span class="q-lbl" style="top:6px;right:10px">Gestión cercana</span>
+                  <span class="q-lbl" style="bottom:6px;left:10px">Monitorear</span>
+                  <span class="q-lbl" style="bottom:6px;right:10px">Mantener informado</span>
+                  <span class="actor neutro" style="top:24%;left:50%">Comité Villa Los Aromos</span>
+                </div>
+                <label class="fl" style="margin-top:14px">¿Con qué actores se relaciona?</label>
+                <div><button class="selchip sel">Cámara de Turismo</button><button class="selchip sel">Municipalidad</button><button class="selchip">Sind. Pescadores</button><button class="selchip">+ otro</button></div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <span style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);font-weight:700">Paso 4 · Priorizar</span>
+                <dl class="fich" style="margin-top:8px">
+                  <dt>Estrategia sugerida</dt><dd><span class="pill p-warn">Actuar pronto</span> — alta influencia con postura neutra: ventana de oportunidad para construir relación antes de que otro la capture</dd>
+                </dl>
+                <label class="fl">Nivel de relación objetivo</label>
+                <select class="fin"><option>Consulta</option><option selected>Diálogo</option><option>Colaboración</option></select>
+                <label class="fl">Responsable</label>
+                <select class="fin"><option>Encargada territorial Punta Brava</option><option>Jefe de Asuntos Comunitarios</option></select>
+                <label class="fl">Frecuencia de contacto</label>
+                <select class="fin"><option>Semanal</option><option selected>Quincenal</option><option>Mensual</option></select>
+                <div style="margin-top:16px" class="row">
+                  <button class="btn" onclick="showA('a-list')">Guardar actor</button>
+                  <button class="btn ghost" onclick="showA('a-list')">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /a-new -->
+      </section>
+
+      <!-- ============ PLAN DE TRABAJO (KANBAN) ============ -->
+      <section class="view" id="v-erc">
+        <div class="enc-head">
+          <div>
+            <h1>Plan de trabajo</h1>
+            <p class="sub" style="margin-bottom:0">Tablero de tareas y actividades del equipo territorial. Tú defines las columnas — la plataforma no impone metodología.</p>
+          </div>
+          <div class="row">
+            <select class="fin" id="kbResp" style="width:auto">
+              <option value="all">Responsable: todos</option>
+              <option value="MT">María Torres (MT)</option>
+              <option value="JQ">Jorge Quiroz (JQ)</option>
+              <option value="CS">Carla Soto (CS)</option>
+            </select>
+            <button class="btn ghost" onclick="addKbCol()">+ Columna</button>
+            <button class="btn" onclick="openTask()">+ Nueva tarea</button>
+          </div>
+        </div>
+        <p class="bud-note" style="margin:0 0 14px">Filtra por proyecto con el selector superior · arrastra las tarjetas entre columnas · doble clic en el título de una columna para renombrarla · ⠿ mueve la columna, ✕ la elimina (sus tareas se traspasan).</p>
+
+        <div class="kb-wrap">
+          <div class="kb" id="kb">
+
+            <div class="kb-col">
+              <h3><span class="kb-title" ondblclick="editCol(this)">Por hacer</span><span class="kb-count">4</span><span class="kb-acts"><button class="kb-act" title="Renombrar" onclick="editCol(this.closest('h3').querySelector('.kb-title'))">✎</button><button class="kb-act kb-move" draggable="true" title="Mover columna">⠿</button><button class="kb-act" title="Eliminar columna" onclick="delCol(this)">✕</button></span></h3>
+              <div class="kb-cards">
+                <div class="kb-card pri-a" draggable="true" data-kproj="pb" data-resp="MT">
+                  <b>Preparar mesa de seguimiento — ventanas horarias</b>
+                  <div class="kb-meta"><span class="pill p-mut">Punta Brava</span><span>⏰ 06 ago</span><span class="pav">MT</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="qh" data-resp="JQ">
+                  <b>Publicar resultados encuesta de tronaduras</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>⏰ 12 ago</span><span class="pav">JQ</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="qh" data-resp="CS">
+                  <b>Cotizar señalética camino El Espino</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>⏰ 20 ago</span><span class="pav">CS</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="pl" data-resp="JQ">
+                  <b>Coordinar feria laboral Pampa Larga</b>
+                  <div class="kb-meta"><span class="pill p-mut">Pampa Larga</span><span>⏰ 28 ago</span><span class="pav">JQ</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kb-col">
+              <h3><span class="kb-title" ondblclick="editCol(this)">En curso</span><span class="kb-count">4</span><span class="kb-acts"><button class="kb-act" title="Renombrar" onclick="editCol(this.closest('h3').querySelector('.kb-title'))">✎</button><button class="kb-act kb-move" draggable="true" title="Mover columna">⠿</button><button class="kb-act" title="Eliminar columna" onclick="delCol(this)">✕</button></span></h3>
+              <div class="kb-cards">
+                <div class="kb-card pri-a" draggable="true" data-kproj="qh" data-resp="MT">
+                  <b>Responder caso 2026-117 — horario de tronaduras</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>⏰ 05 ago</span><span class="pav">MT</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="cm" data-resp="CS">
+                  <b>Diagnóstico inicial Sindicato de Pirquineros</b>
+                  <div class="kb-meta"><span class="pill p-mut">Cerro Mocho</span><span>⏰ ago</span><span class="pav">CS</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="sv" data-resp="JQ">
+                  <b>Licitación de proveedores locales San Bartolo</b>
+                  <div class="kb-meta"><span class="pill p-mut">Salar del Viento</span><span>⏰ 15 ago</span><span class="pav">JQ</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="qh" data-resp="MT">
+                  <b>Redactar devolución de la encuesta Prioridades 2027</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>⏰ 22 ago</span><span class="pav">MT</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kb-col">
+              <h3><span class="kb-title" ondblclick="editCol(this)">En espera</span><span class="kb-count">2</span><span class="kb-acts"><button class="kb-act" title="Renombrar" onclick="editCol(this.closest('h3').querySelector('.kb-title'))">✎</button><button class="kb-act kb-move" draggable="true" title="Mover columna">⠿</button><button class="kb-act" title="Eliminar columna" onclick="delCol(this)">✕</button></span></h3>
+              <div class="kb-cards">
+                <div class="kb-card" draggable="true" data-kproj="qh" data-resp="CS">
+                  <b>Convenio sala multiuso — firma del sostenedor</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>Esperando a terceros</span><span class="pav">CS</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="pl" data-resp="JQ">
+                  <b>Permiso municipal para feria laboral</b>
+                  <div class="kb-meta"><span class="pill p-mut">Pampa Larga</span><span>Esperando a terceros</span><span class="pav">JQ</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kb-col">
+              <h3><span class="kb-title" ondblclick="editCol(this)">Hecho</span><span class="kb-count">2</span><span class="kb-acts"><button class="kb-act" title="Renombrar" onclick="editCol(this.closest('h3').querySelector('.kb-title'))">✎</button><button class="kb-act kb-move" draggable="true" title="Mover columna">⠿</button><button class="kb-act" title="Eliminar columna" onclick="delCol(this)">✕</button></span></h3>
+              <div class="kb-cards">
+                <div class="kb-card" draggable="true" data-kproj="cm" data-resp="MT">
+                  <b>Acta mesa Río Claro cargada al historial</b>
+                  <div class="kb-meta"><span class="pill p-mut">Cerro Mocho</span><span>✓ 25 jul</span><span class="pav">MT</span></div>
+                </div>
+                <div class="kb-card" draggable="true" data-kproj="qh" data-resp="CS">
+                  <b>Pago beca de oficios — cuota 2</b>
+                  <div class="kb-meta"><span class="pill p-mut">Quebrada Honda</span><span>✓ 27 jul</span><span class="pav">CS</span></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <p class="bud-note" style="margin-top:12px">Las tareas pueden vincularse a casos, compromisos, consultas o mesas — así el tablero queda conectado al resto de la plataforma sin obligarte a usarlo de una forma única.</p>
+      </section>
+
+      <!-- ============ BLOG ============ -->
+      <section class="view" id="v-blog">
+        <div id="b-list">
+        <div class="enc-head">
+          <div>
+            <h1>Blog comunitario</h1>
+            <p class="sub" style="margin-bottom:0">Comunicación pública de las acciones de la empresa en el territorio.</p>
+          </div>
+          <button class="btn" onclick="showB('b-new')">+ Nueva publicación</button>
+        </div>
+
+        <div class="grid posts" id="postsGrid">
+          <div class="card post" data-proj="qh" onclick="showB('b-det')" style="cursor:pointer" title="Gestionar publicación">
+            <div class="ph"></div>
+            <span class="pill p-ok">Publicado</span>
+            <h3>Programa de empleo local supera las 40 contrataciones del sector <span class="link">→ gestionar</span></h3>
+            <p>Avance semestral del compromiso de contratación de mano de obra local en la faena Quebrada Honda.</p>
+            <div class="meta"><span>28 jul 2026</span><span>312 lecturas</span></div>
+          </div>
+          <div class="card post" data-proj="sv">
+            <div class="ph g2"></div>
+            <span class="pill p-ok">Publicado</span>
+            <h3>Convenio de proveedores locales en Salar del Viento</h3>
+            <p>Acuerdo con el Comité de Adelanto San Bartolo para priorizar compras y servicios de la zona.</p>
+            <div class="meta"><span>26 jul 2026</span><span>154 lecturas</span></div>
+          </div>
+          <div class="card post" data-proj="pb">
+            <div class="ph g3"></div>
+            <span class="pill p-ok">Publicado</span>
+            <h3>Nuevo plan de tránsito de camiones hacia Puerto Punta Brava</h3>
+            <p>Ventanas horarias acordadas en la mesa de trabajo con el Sindicato de Pescadores y la Cámara de Turismo.</p>
+            <div class="meta"><span>20 jul 2026</span><span>267 lecturas</span></div>
+          </div>
+          <div class="card post" data-proj="cm">
+            <div class="ph g2"></div>
+            <span class="pill p-ok">Publicado</span>
+            <h3>Monitoreo hídrico participativo: resultados del segundo trimestre</h3>
+            <p>Resultados del muestreo conjunto con la Asociación de Regantes Río Claro, con acceso a los datos completos.</p>
+            <div class="meta"><span>15 jul 2026</span><span>489 lecturas</span></div>
+          </div>
+          <div class="card post" data-proj="qh">
+            <div class="ph g3"></div>
+            <span class="pill p-mut">Borrador</span>
+            <h3>Calendario de mantención del camino de acceso sector El Espino</h3>
+            <p>Plan de mitigación de polvo y calendario de trabajos comprometido con el Comité de Agua Rural.</p>
+            <div class="meta"><span>Sin publicar</span><span>Revisión: Gerencia</span></div>
+          </div>
+        </div>
+        </div><!-- /b-list -->
+
+        <div id="b-det" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showB('b-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Programa de empleo local supera las 40 contrataciones</h1>
+              <p class="sub" style="margin:0">Faena Quebrada Honda · <span class="pill p-ok">Publicado</span> · 28 jul 2026 · por Asuntos Comunitarios</p>
+            </div>
+            <div class="row">
+              <button class="btn ghost">Editar</button>
+              <button class="btn ghost">Despublicar</button>
+            </div>
+          </div>
+
+          <div class="grid kpis" style="margin-top:18px">
+            <div class="card kpi">
+              <div class="lbl">Lecturas</div>
+              <div class="val">312</div>
+              <div class="trend up">▲ 44 esta semana</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Alcance del padrón</div>
+              <div class="val">68%</div>
+              <div class="trend flat">De los notificados en QH</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Canal de lectura</div>
+              <div class="val">App</div>
+              <div class="trend flat">74% · WhatsApp 26%</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Solicitudes originadas</div>
+              <div class="val">4</div>
+              <div class="trend flat">Vía "¿te quedó una duda?"</div>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:14px">
+            <div class="card scroll-x">
+              <h2>Lectura por comunidad</h2>
+              <table>
+                <thead><tr><th>Comunidad</th><th class="num">Lecturas</th><th style="width:120px">Del padrón</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><b>JJVV Los Boldos</b></td><td class="num">142</td><td><div class="bar"><i style="width:78%"></i></div></td><td><span class="pill p-ok">78%</span></td></tr>
+                  <tr><td><b>Comunidad Quebrada Honda</b></td><td class="num">118</td><td><div class="bar"><i style="width:65%"></i></div></td><td><span class="pill p-ok">65%</span></td></tr>
+                  <tr><td><b>Comité El Espino</b></td><td class="num">32</td><td><div class="bar"><i class="b-warn" style="width:41%"></i></div></td><td><span class="pill p-warn">41%</span></td></tr>
+                  <tr><td><b>Apoderados Escuela G-114</b></td><td class="num">20</td><td><div class="bar"><i style="width:57%"></i></div></td><td><span class="pill p-ok">57%</span></td></tr>
+                </tbody>
+              </table>
+              <p class="bud-note" style="margin-top:10px">El Espino lee poco las noticias de empleo — coherente con su foco en el reclamo del camino. Dato útil para la próxima mesa.</p>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Ficha editorial</h2>
+                <dl class="fich">
+                  <dt>Destino</dt><dd>Faena Quebrada Honda · todas sus comunidades</dd>
+                  <dt>Difusión</dt><dd>App (portada) · notificación WhatsApp · resumen semanal del 01 ago</dd>
+                  <dt>Adjuntos</dt><dd>Listado de oficios con vacantes (PDF) — 87 descargas</dd>
+                  <dt>Vinculada a</dt><dd>Compromiso "Empleo local" · aparece como evidencia en su ficha</dd>
+                  <dt>Aprobación</dt><dd>Redactó C. Soto · aprobó Jefe de Asuntos Comunitarios (27 jul)</dd>
+                </dl>
+              </div>
+              <div class="card" style="margin-top:14px;background:var(--surface2);border:0">
+                <p style="margin:0;font-size:13px">Sin comentarios abiertos, por diseño: las 4 dudas que generó entraron como <b>solicitudes trazables con plazo de respuesta</b> — nada se pierde en un muro.</p>
+              </div>
+            </div>
+          </div>
+        </div><!-- /b-det -->
+
+        <div id="b-new" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showB('b-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Nueva publicación</h1>
+              <p class="sub" style="margin:0">Escribe una vez — la plataforma segmenta y difunde por los canales que elijas.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div class="card">
+              <h2>Contenido</h2>
+              <label class="fl">Título *</label>
+              <input class="fin" id="bTitulo" placeholder="Ej.: Comienza la postulación a los fondos concursables 2027">
+              <label class="fl">Cuerpo</label>
+              <textarea class="fin" id="bCuerpo" rows="6" placeholder="Texto de la publicación. Lenguaje simple — lo leerán vecinos, no gerentes…"></textarea>
+              <div class="row" style="margin-top:6px">
+                <button class="btn ghost" style="padding:8px 14px;font-size:12.5px">🖼 Imagen</button>
+                <button class="btn ghost" style="padding:8px 14px;font-size:12.5px">📎 Adjuntos (actas, PDF)</button>
+              </div>
+              <label class="fl">Vincular con (opcional)</label>
+              <select class="fin">
+                <option value="">Sin vínculo</option>
+                <optgroup label="Compromisos"><option>Empleo local</option><option>Sala multiuso G-114</option><option>Ventanas horarias</option></optgroup>
+                <optgroup label="Consultas"><option>Prioridades 2027 (devolución)</option></optgroup>
+                <optgroup label="Actividades"><option>Mesa de diálogo · 06 ago</option></optgroup>
+              </select>
+              <p class="bud-note" style="margin:8px 0 0">Una publicación vinculada aparece como evidencia en la ficha del compromiso o como devolución de la consulta.</p>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Destino y difusión</h2>
+                <label class="fl">Proyecto</label>
+                <select class="fin" id="bProj">
+                  <option value="qh">Faena Quebrada Honda</option>
+                  <option value="cm">Faena Cerro Mocho</option>
+                  <option value="sv">Faena Salar del Viento</option>
+                  <option value="pl">Faena Pampa Larga</option>
+                  <option value="pb">Terminal Puerto Punta Brava</option>
+                </select>
+                <label class="fl">Comunidades</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">Todas las del proyecto</button>
+                  <button class="selchip">JJVV Los Boldos</button>
+                  <button class="selchip">Comunidad Q. Honda</button>
+                  <button class="selchip">Comité El Espino</button>
+                </div>
+                <label class="fl">Canales</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">App del vecino</button>
+                  <button class="selchip sel">Notificación WhatsApp</button>
+                  <button class="selchip">Web pública</button>
+                  <button class="selchip">Resumen semanal</button>
+                </div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Publicación</h2>
+                <label class="fl">Cuándo</label>
+                <div class="chips-one" id="bCuando">
+                  <button class="selchip sel">Publicar ahora</button>
+                  <button class="selchip">Programar</button>
+                </div>
+                <label class="fl">Revisión previa (opcional)</label>
+                <select class="fin">
+                  <option selected>Sin revisión — publica directo</option>
+                  <option>Jefe de Asuntos Comunitarios</option>
+                  <option>Gerencia + Comunicaciones</option>
+                </select>
+                <p class="bud-note" style="margin:8px 0 0">El flujo de aprobación es opcional y lo define cada empresa.</p>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn" onclick="publicarPost(false)">Publicar</button>
+                  <button class="btn ghost" onclick="publicarPost(true)">Guardar borrador</button>
+                  <button class="btn ghost" onclick="showB('b-list')">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /b-new -->
+      </section>
+
+      <!-- ============ CONSULTAS ============ -->
+      <section class="view" id="v-consultas">
+        <div id="c-list">
+        <div class="enc-head">
+          <div>
+            <h1>Consultas y encuestas</h1>
+            <p class="sub" style="margin-bottom:0">Levantamiento de opinión de las comunidades para la toma de decisiones.</p>
+          </div>
+          <button class="btn" onclick="showC('c-new')">+ Nueva consulta</button>
+        </div>
+
+        <div class="grid split">
+          <div class="card" data-proj="qh" onclick="showC('c-det')" style="cursor:pointer" title="Ver resultados y gestión">
+            <div class="row" style="justify-content:space-between;margin-bottom:10px">
+              <h2 style="margin:0">Prioridades de inversión social 2027 <span class="link">→ gestionar</span></h2>
+              <span class="pill p-pri">Activa</span>
+            </div>
+            <p class="bud-note" style="margin:0 0 14px">Faena Quebrada Honda · 214 de 335 respuestas esperadas · cierra el 15 ago 2026</p>
+            <div class="opt">
+              <div class="row1"><b>Mejoramiento de caminos y accesos</b><span>38%</span></div>
+              <div class="bar"><i style="width:38%"></i></div>
+            </div>
+            <div class="opt">
+              <div class="row1"><b>Becas y capacitación en oficios</b><span>27%</span></div>
+              <div class="bar"><i style="width:27%"></i></div>
+            </div>
+            <div class="opt">
+              <div class="row1"><b>Infraestructura deportiva y comunitaria</b><span>19%</span></div>
+              <div class="bar"><i style="width:19%"></i></div>
+            </div>
+            <div class="opt">
+              <div class="row1"><b>Apoyo a emprendimiento local</b><span>16%</span></div>
+              <div class="bar"><i style="width:16%"></i></div>
+            </div>
+          </div>
+
+          <div class="card scroll-x">
+            <h2>Todas las consultas</h2>
+            <table>
+              <thead><tr><th>Consulta</th><th>Proyecto</th><th>Estado</th><th class="num">Respuestas</th><th>Cierre</th></tr></thead>
+              <tbody id="cTablaBody">
+                <tr data-proj="qh" class="row-click" onclick="showC('c-det')" title="Ver resultados y gestión"><td><b>Prioridades de inversión social 2027</b> <span class="link">→ gestionar</span></td><td>Quebrada Honda</td><td><span class="pill p-pri">Activa</span></td><td class="num">214</td><td>15 ago</td></tr>
+                <tr data-proj="qh"><td><b>Horarios de tronadura preferentes</b></td><td>Quebrada Honda</td><td><span class="pill p-pri">Activa</span></td><td class="num">96</td><td>08 ago</td></tr>
+                <tr data-proj="sv"><td><b>Percepción uso de agua industrial</b></td><td>Salar del Viento</td><td><span class="pill p-pri">Activa</span></td><td class="num">41</td><td>22 ago</td></tr>
+                <tr data-proj="pb"><td><b>Evaluación plan de tránsito portuario</b></td><td>Punta Brava</td><td><span class="pill p-mut">Cerrada</span></td><td class="num">77</td><td>05 jul</td></tr>
+                <tr data-proj="cm"><td><b>Evaluación mesa de diálogo Q2</b></td><td>Cerro Mocho</td><td><span class="pill p-mut">Cerrada</span></td><td class="num">143</td><td>30 jun</td></tr>
+                <tr data-proj="qh"><td><b>Percepción programa empleo local</b></td><td>Quebrada Honda</td><td><span class="pill p-mut">Cerrada</span></td><td class="num">188</td><td>12 may</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </div><!-- /c-list -->
+
+        <div id="c-det" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showC('c-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Prioridades de inversión social 2027</h1>
+              <p class="sub" style="margin:0">Faena Quebrada Honda · <span class="pill p-pri">Activa</span> · abrió 21 jul · cierra 15 ago · anónima</p>
+            </div>
+            <div class="row">
+              <button class="btn ghost">Enviar recordatorio</button>
+              <button class="btn ghost">Exportar datos</button>
+              <button class="btn">Cerrar consulta</button>
+            </div>
+          </div>
+
+          <div class="grid kpis" style="margin-top:18px">
+            <div class="card kpi">
+              <div class="lbl">Respuestas</div>
+              <div class="val">214</div>
+              <div class="trend up">64% de la meta (335)</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Días restantes</div>
+              <div class="val">12</div>
+              <div class="trend flat">Recordatorio automático: 08 ago</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Tasa de término</div>
+              <div class="val">91%</div>
+              <div class="trend up">De quienes parten, terminan</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Canal principal</div>
+              <div class="val">App</div>
+              <div class="trend flat">62% de las respuestas</div>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:14px">
+            <div>
+              <div class="card">
+                <h2>P1 · Si la inversión pudiera partir por un solo ámbito, ¿cuál elegirías?</h2>
+                <div class="opt"><div class="row1"><b>Mejoramiento de caminos y accesos</b><span>38%</span></div><div class="bar"><i style="width:38%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Becas y capacitación en oficios</b><span>27%</span></div><div class="bar"><i style="width:27%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Infraestructura deportiva y comunitaria</b><span>19%</span></div><div class="bar"><i style="width:19%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Apoyo a emprendimiento local</b><span>16%</span></div><div class="bar"><i style="width:16%"></i></div></div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>P2 · ¿Qué tan informada se siente su comunidad sobre las acciones de la empresa?</h2>
+                <div class="opt"><div class="row1"><b>Muy informada</b><span>18%</span></div><div class="bar"><i style="width:18%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Algo informada</b><span>44%</span></div><div class="bar"><i style="width:44%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Poco informada</b><span>28%</span></div><div class="bar"><i class="b-warn" style="width:28%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Nada informada</b><span>10%</span></div><div class="bar"><i class="b-crit" style="width:10%"></i></div></div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>P3 · Comentarios abiertos (87 respuestas)</h2>
+                <p class="bud-note" style="margin:8px 0 10px">Temas más mencionados, agrupados automáticamente:</p>
+                <div>
+                  <span class="pill p-mut">caminos · 32</span> <span class="pill p-mut">polvo · 21</span>
+                  <span class="pill p-mut">becas · 18</span> <span class="pill p-mut">empleo · 16</span>
+                </div>
+                <p class="link" style="margin:12px 0 0;cursor:pointer">Leer las 87 respuestas →</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="card scroll-x">
+                <h2>Participación por comunidad</h2>
+                <table>
+                  <thead><tr><th>Comunidad</th><th class="num">Resp.</th><th style="width:120px">Avance</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><b>JJVV Los Boldos</b></td><td class="num">92/128</td><td><div class="bar"><i style="width:72%"></i></div></td><td><span class="pill p-ok">72%</span></td></tr>
+                    <tr><td><b>Comunidad Quebrada Honda</b></td><td class="num">78/128</td><td><div class="bar"><i style="width:61%"></i></div></td><td><span class="pill p-ok">61%</span></td></tr>
+                    <tr><td><b>Comité El Espino</b></td><td class="num">26/49</td><td><div class="bar"><i class="b-warn" style="width:53%"></i></div></td><td><span class="pill p-warn">53%</span></td></tr>
+                    <tr><td><b>Apoderados Escuela G-114</b></td><td class="num">18/30</td><td><div class="bar"><i style="width:60%"></i></div></td><td><span class="pill p-ok">60%</span></td></tr>
+                  </tbody>
+                </table>
+                <p class="bud-note" style="margin-top:10px">El Espino va rezagado — sugerencia: refuerzo en terreno con papel digitado o aviso por la radio local.</p>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Canales de respuesta</h2>
+                <div class="opt"><div class="row1"><b>App del vecino</b><span>62%</span></div><div class="bar"><i style="width:62%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Link por WhatsApp (sin app)</b><span>26%</span></div><div class="bar"><i style="width:26%"></i></div></div>
+                <div class="opt"><div class="row1"><b>Papel en terreno, digitado</b><span>12%</span></div><div class="bar"><i class="b-acc" style="width:12%"></i></div></div>
+                <p class="bud-note" style="margin-top:10px">Los tres canales alimentan la misma base — nadie queda fuera por no tener smartphone.</p>
+              </div>
+              <div class="card" style="margin-top:14px;border:1.5px solid var(--accent)">
+                <div class="row" style="justify-content:space-between">
+                  <h2 style="margin:0">Devolución de resultados</h2>
+                  <span class="pill p-acc">Borrador</span>
+                </div>
+                <dl class="fich" style="margin-top:10px">
+                  <dt>Publicación planificada</dt><dd>22 ago · blog + app + presentación en mesa</dd>
+                  <dt>Responsable</dt><dd>María Torres</dd>
+                </dl>
+                <div style="margin-top:12px"><button class="btn ghost">Redactar "qué haremos con esto"</button></div>
+                <p class="bud-note" style="margin-top:10px">Recomendada, no obligatoria: consultar sin devolver resultados erosiona la confianza. La plataforma la sugiere y la recuerda — tú decides.</p>
+              </div>
+            </div>
+          </div>
+        </div><!-- /c-det -->
+
+        <div id="c-new" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showC('c-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Nueva consulta</h1>
+              <p class="sub" style="margin:0">Solo el título y una pregunta son obligatorios — el resto se configura a tu medida.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div>
+              <div class="card">
+                <h2>Lo básico</h2>
+                <label class="fl">Título *</label>
+                <input class="fin" id="cTitulo" placeholder="Ej.: Evaluación del plan de tránsito — 2° semestre">
+                <label class="fl">Objetivo (opcional, visible para el equipo)</label>
+                <textarea class="fin" rows="2" placeholder="Qué decisión alimentará esta consulta…"></textarea>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Audiencia</h2>
+                <label class="fl">Proyecto</label>
+                <select class="fin" id="cProj">
+                  <option value="pb">Terminal Puerto Punta Brava</option>
+                  <option value="qh">Faena Quebrada Honda</option>
+                  <option value="cm">Faena Cerro Mocho</option>
+                  <option value="sv">Faena Salar del Viento</option>
+                  <option value="pl">Faena Pampa Larga</option>
+                </select>
+                <label class="fl">Comunidades (elige una o varias)</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">Sind. Pescadores</button>
+                  <button class="selchip sel">Cámara de Turismo</button>
+                  <button class="selchip">JJVV del sector</button>
+                </div>
+                <p class="bud-note" style="margin:8px 0 0">Universo estimado según el padrón: <b>≈ 140 personas</b>.</p>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Preguntas</h2>
+                <div id="qList">
+                  <div class="qcard"><span class="pill p-mut">Opción única</span><input class="fin" style="margin:0" value="¿Cómo evalúa las ventanas horarias de camiones?"><button class="kb-act" onclick="this.parentElement.remove();actualizarQResumen()" title="Eliminar">✕</button></div>
+                  <div class="qcard"><span class="pill p-mut">Abierta</span><input class="fin" style="margin:0" value="¿Qué mejoraría del plan de tránsito?"><button class="kb-act" onclick="this.parentElement.remove();actualizarQResumen()" title="Eliminar">✕</button></div>
+                </div>
+                <div class="row" style="margin-top:10px">
+                  <select class="fin" id="qType" style="flex:1;margin:0">
+                    <option>Opción única</option>
+                    <option>Opción múltiple</option>
+                    <option>Escala 1–5</option>
+                    <option>Sí / No</option>
+                    <option>Abierta</option>
+                  </select>
+                  <button class="btn ghost" onclick="addPregunta()">+ Agregar pregunta</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Configuración</h2>
+                <label class="fl">Identidad de las respuestas</label>
+                <div class="chips-one">
+                  <button class="selchip sel">Anónima</button>
+                  <button class="selchip">Identificada</button>
+                </div>
+                <label class="fl">Canales de distribución</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">App del vecino</button>
+                  <button class="selchip sel">Link por WhatsApp</button>
+                  <button class="selchip">Papel en terreno</button>
+                </div>
+                <div class="frow" style="margin-top:4px">
+                  <div><label class="fl">Abre</label><input type="date" class="fin" value="2026-08-10"></div>
+                  <div><label class="fl">Cierra</label><input type="date" class="fin" id="cCierre" value="2026-08-31"></div>
+                </div>
+                <label class="fl">Recordatorios</label>
+                <select class="fin">
+                  <option selected>Automático: a la mitad y 48 h antes del cierre</option>
+                  <option>Solo 48 h antes del cierre</option>
+                  <option>Sin recordatorios</option>
+                </select>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Devolución de resultados (recomendada)</h2>
+                <div class="frow">
+                  <div><label class="fl">Publicar resultados el</label><input type="date" class="fin" value="2026-09-07"></div>
+                  <div><label class="fl">Responsable</label><select class="fin"><option>María Torres</option><option>Jorge Quiroz</option><option>Carla Soto</option></select></div>
+                </div>
+                <p class="bud-note" style="margin:10px 0 0">Al cerrar la consulta, la plataforma te recordará publicar los resultados y el "qué haremos con esto". Puedes omitirlo — queda registrado en el historial.</p>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Vista previa del alcance</h2>
+                <dl class="fich">
+                  <dt>Audiencia</dt><dd>2 comunidades · ≈ 140 personas</dd>
+                  <dt>Preguntas</dt><dd id="qResumen">2 preguntas · ~3 minutos</dd>
+                  <dt>Canales</dt><dd>App + WhatsApp</dd>
+                </dl>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn" onclick="lanzarConsulta()">Lanzar consulta</button>
+                  <button class="btn ghost" onclick="showC('c-list')">Guardar borrador</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /c-new -->
+      </section>
+
+      <!-- ============ PRESUPUESTO ============ -->
+      <section class="view" id="v-presupuesto">
+        <div id="p-list">
+        <div class="enc-head">
+          <div>
+            <h1>Presupuesto y costos</h1>
+            <p class="sub" style="margin-bottom:0">Control de la ejecución del presupuesto anual de inversión comunitaria 2026.</p>
+          </div>
+          <div class="row">
+            <button class="btn ghost" onclick="showP('p-cc')">⚙ Centros de costos</button>
+            <button class="btn" onclick="showP('p-new')">+ Registrar gasto</button>
+          </div>
+        </div>
+
+        <div class="grid bud-top">
+          <div class="card">
+            <h2 id="budTitle">Ejecución anual — consolidado</h2>
+            <div class="row" style="justify-content:space-between">
+              <span class="bud-note">Presupuesto 2026: <b style="color:var(--ink)" id="budTotal">$480 M</b></span>
+              <span class="bud-note">Ejecutado: <b style="color:var(--ink)" id="budExec">$278,4 M (58%)</b></span>
+            </div>
+            <div class="big-bar"><i id="budBar" style="width:58%"></i></div>
+            <p class="bud-note">Avance del año calendario: 58%. Comprometido no pagado se muestra en la tabla por proyecto.</p>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Desvío proyectado a diciembre</div>
+            <div class="val" id="budDesv" style="color:var(--ok)">−2,1%</div>
+            <div class="trend flat">Respecto del presupuesto anual, rango de tolerancia ±5%</div>
+          </div>
+        </div>
+
+        <div class="card scroll-x" style="margin-top:14px">
+          <h2>Ejecución por proyecto</h2>
+          <table>
+            <thead><tr><th>Proyecto</th><th>Región</th><th class="num">Presupuesto</th><th class="num">Ejecutado</th><th style="width:150px">Avance</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr data-proj="qh" class="row-click" onclick="showP('p-det')" title="Ver detalle del proyecto"><td><b>Faena Quebrada Honda</b> <span class="link">→ detalle</span></td><td>Coquimbo</td><td class="num">$210 M</td><td class="num">$128,1 M</td><td><div class="bar"><i style="width:61%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr data-proj="cm"><td><b>Faena Cerro Mocho</b></td><td>Atacama</td><td class="num">$95 M</td><td class="num">$54,2 M</td><td><div class="bar"><i style="width:57%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr data-proj="sv"><td><b>Faena Salar del Viento</b></td><td>Antofagasta</td><td class="num">$85 M</td><td class="num">$44,2 M</td><td><div class="bar"><i class="b-warn" style="width:52%"></i></div></td><td><span class="pill p-warn">Retrasado</span></td></tr>
+              <tr data-proj="pl"><td><b>Faena Pampa Larga</b></td><td>Atacama</td><td class="num">$35 M</td><td class="num">$22,4 M</td><td><div class="bar"><i style="width:64%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr data-proj="pb"><td><b>Terminal Puerto Punta Brava</b></td><td>Coquimbo</td><td class="num">$55 M</td><td class="num">$29,5 M</td><td><div class="bar"><i class="b-warn" style="width:54%"></i></div></td><td><span class="pill p-warn">Revisar</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid split only-all" style="margin-top:14px">
+          <div class="card">
+            <h2>Tipo de contribución — metodología LBG</h2>
+            <div class="opt"><div class="row1"><b>Inversión social (compromiso de largo plazo)</b><span>52%</span></div><div class="bar"><i style="width:52%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Iniciativas alineadas con el negocio</b><span>24%</span></div><div class="bar"><i style="width:24%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Contribuciones obligatorias (RCA / convenios)</b><span>15%</span></div><div class="bar"><i class="b-acc" style="width:15%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Aportación puntual</b><span>9%</span></div><div class="bar"><i class="b-acc" style="width:9%"></i></div></div>
+            <p class="bud-note" style="margin:10px 0 0">Clasificar cada programa permite explicar el porqué de la contribución y comparar la cartera año a año.</p>
+          </div>
+          <div class="card">
+            <h2>Tipo de aporte de la compañía</h2>
+            <div class="opt"><div class="row1"><b>Dinero</b><span>68%</span></div><div class="bar"><i style="width:68%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Tiempo (horas de trabajo de colaboradores)</b><span>17%</span></div><div class="bar"><i style="width:17%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Especies y uso de instalaciones</b><span>9%</span></div><div class="bar"><i class="b-acc" style="width:9%"></i></div></div>
+            <div class="opt"><div class="row1"><b>Horas de gestión del programa</b><span>6%</span></div><div class="bar"><i class="b-acc" style="width:6%"></i></div></div>
+            <p class="bud-note" style="margin:10px 0 0">El aporte no es solo dinero: tiempo, especies y gestión también se valorizan y quedan trazados por actividad.</p>
+          </div>
+        </div>
+
+        <div class="card scroll-x only-all" style="margin-top:14px">
+          <h2>Ejecución por línea de acción — consolidado</h2>
+          <table>
+            <thead><tr><th>Línea</th><th class="num">Presupuesto</th><th class="num">Ejecutado</th><th style="width:160px">Avance</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><b>Empleo y capacitación local</b></td><td class="num">$140 M</td><td class="num">$89,6 M</td><td><div class="bar"><i style="width:64%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr><td><b>Infraestructura comunitaria</b></td><td class="num">$120 M</td><td class="num">$54,0 M</td><td><div class="bar"><i class="b-warn" style="width:45%"></i></div></td><td><span class="pill p-warn">Retrasado</span></td></tr>
+              <tr><td><b>Medio ambiente y monitoreo</b></td><td class="num">$90 M</td><td class="num">$58,5 M</td><td><div class="bar"><i style="width:65%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr><td><b>Educación y becas</b></td><td class="num">$70 M</td><td class="num">$47,6 M</td><td><div class="bar"><i style="width:68%"></i></div></td><td><span class="pill p-ok">En línea</span></td></tr>
+              <tr><td><b>Fondos concursables</b></td><td class="num">$60 M</td><td class="num">$28,7 M</td><td><div class="bar"><i class="b-crit" style="width:48%"></i></div></td><td><span class="pill p-crit">Revisar</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        </div><!-- /p-list -->
+
+        <div id="p-det" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showP('p-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Presupuesto — Faena Quebrada Honda</h1>
+              <p class="sub" style="margin:0">Año 2026 · <span class="pill p-ok">En línea</span> · responsable: encargado territorial QH</p>
+            </div>
+            <div class="row">
+              <button class="btn ghost" onclick="showP('p-cc')">⚙ Centros de costos</button>
+              <button class="btn" onclick="showP('p-new')">+ Registrar gasto</button>
+            </div>
+          </div>
+
+          <div class="grid kpis" style="margin-top:18px">
+            <div class="card kpi">
+              <div class="lbl">Presupuesto anual</div>
+              <div class="val">$210 M</div>
+              <div class="trend flat">2 centros de costos · 5 líneas</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Ejecutado (pagado)</div>
+              <div class="val">$128,1 M</div>
+              <div class="trend up">61% · avance del año 58%</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Comprometido no pagado</div>
+              <div class="val">$18,4 M</div>
+              <div class="trend flat">OC emitidas y convenios firmados</div>
+            </div>
+            <div class="card kpi">
+              <div class="lbl">Desvío proyectado</div>
+              <div class="val" style="color:var(--ok)">−1,2%</div>
+              <div class="trend flat">Dentro de tolerancia (±5%)</div>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:14px">
+            <div>
+              <div class="card scroll-x">
+                <h2>Ejecución por línea de acción</h2>
+                <table>
+                  <thead><tr><th>Línea</th><th class="num">Presup.</th><th class="num">Ejecutado</th><th style="width:130px">Avance</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>Empleo y capacitación local</b></td><td class="num">$70 M</td><td class="num">$44,8 M</td><td><div class="bar"><i style="width:64%"></i></div></td></tr>
+                    <tr><td><b>Infraestructura comunitaria</b></td><td class="num">$55 M</td><td class="num">$26,4 M</td><td><div class="bar"><i class="b-warn" style="width:48%"></i></div></td></tr>
+                    <tr><td><b>Medio ambiente y monitoreo</b></td><td class="num">$35 M</td><td class="num">$22,7 M</td><td><div class="bar"><i style="width:65%"></i></div></td></tr>
+                    <tr><td><b>Educación y becas</b></td><td class="num">$30 M</td><td class="num">$20,4 M</td><td><div class="bar"><i style="width:68%"></i></div></td></tr>
+                    <tr><td><b>Fondos concursables</b></td><td class="num">$20 M</td><td class="num">$13,8 M</td><td><div class="bar"><i style="width:69%"></i></div></td></tr>
+                  </tbody>
+                </table>
+                <p class="bud-note" style="margin-top:10px">Las líneas de acción las define cada empresa — se crean, renombran y eliminan como las columnas del Plan de trabajo.</p>
+              </div>
+              <div class="card scroll-x" style="margin-top:14px">
+                <h2>Centros de costos del proyecto</h2>
+                <table>
+                  <tbody>
+                    <tr><td><b>CC-2100</b> · QH — Operación social</td><td class="num">$150 M</td><td class="num">$95,3 M</td><td><span class="pill p-ok">64%</span></td></tr>
+                    <tr><td><b>CC-2110</b> · QH — Infraestructura y convenios</td><td class="num">$60 M</td><td class="num">$32,8 M</td><td><span class="pill p-warn">55%</span></td></tr>
+                  </tbody>
+                </table>
+                <p class="bud-note" style="margin-top:10px"><span class="link" style="cursor:pointer" onclick="showP('p-cc')">Administrar centros de costos →</span></p>
+              </div>
+              <div class="card" style="margin-top:14px;background:var(--surface2);border:0">
+                <p style="margin:0;font-size:13px">Los aportes no monetarios (horas de trabajo, especies, gestión) también se registran, <b>valorizados</b> — así el reporte LBG y la memoria anual reflejan el aporte completo, no solo el dinero.</p>
+              </div>
+            </div>
+
+            <div class="card scroll-x">
+              <h2>Movimientos recientes</h2>
+              <table>
+                <thead><tr><th>Fecha</th><th>Glosa</th><th>Línea</th><th>CC</th><th>Estado</th><th class="num">Monto</th></tr></thead>
+                <tbody id="pMovs">
+                  <tr><td>27 jul</td><td><b>Beca oficios — cuota 2</b> 🔗</td><td>Educación</td><td>CC-2100</td><td><span class="pill p-ok">Pagado</span></td><td class="num">$4,2 M</td></tr>
+                  <tr><td>24 jul</td><td><b>OC señalética vial</b> 🔗</td><td>Infraestructura</td><td>CC-2110</td><td><span class="pill p-warn">Comprometido</span></td><td class="num">$2,8 M</td></tr>
+                  <tr><td>18 jul</td><td><b>Monitoreo hídrico Q3 — anticipo</b></td><td>Medio ambiente</td><td>CC-2100</td><td><span class="pill p-ok">Pagado</span></td><td class="num">$3,5 M</td></tr>
+                  <tr><td>12 jul</td><td><b>Arriendo maquinaria camino El Espino</b> 🔗</td><td>Infraestructura</td><td>CC-2110</td><td><span class="pill p-ok">Pagado</span></td><td class="num">$6,1 M</td></tr>
+                  <tr><td>05 jul</td><td><b>HH tutores programa oficios (valorizado)</b></td><td>Empleo</td><td>CC-2100</td><td><span class="pill p-acc">Valorizado</span></td><td class="num">$1,9 M</td></tr>
+                </tbody>
+              </table>
+              <p class="bud-note" style="margin-top:10px">🔗 = movimiento vinculado a una tarea, compromiso o actividad — la trazabilidad que después arma sola la memoria. Cada gasto se descarga contra un centro de costos.</p>
+            </div>
+          </div>
+        </div><!-- /p-det -->
+
+        <div id="p-cc" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showP('p-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Centros de costos</h1>
+              <p class="sub" style="margin:0">La estructura contable la define tu empresa — los códigos se homologan con tu ERP para conciliar sin retrabajos.</p>
+            </div>
+            <button class="btn ghost">⇅ Exportar / conciliar con ERP</button>
+          </div>
+
+          <div class="card scroll-x" style="margin-top:18px">
+            <table>
+              <thead><tr><th>Código</th><th>Nombre</th><th>Proyecto</th><th class="num">Presupuesto</th><th class="num">Ejecutado</th><th style="width:120px">Avance</th><th></th></tr></thead>
+              <tbody id="ccBody">
+                <tr><td><b>CC-2100</b></td><td>QH — Operación social</td><td>Faena Quebrada Honda</td><td class="num">$150 M</td><td class="num">$95,3 M</td><td><div class="bar"><i style="width:64%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+                <tr><td><b>CC-2110</b></td><td>QH — Infraestructura y convenios</td><td>Faena Quebrada Honda</td><td class="num">$60 M</td><td class="num">$32,8 M</td><td><div class="bar"><i style="width:55%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+                <tr><td><b>CC-2200</b></td><td>Cerro Mocho</td><td>Faena Cerro Mocho</td><td class="num">$95 M</td><td class="num">$54,2 M</td><td><div class="bar"><i style="width:57%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+                <tr><td><b>CC-2300</b></td><td>Salar del Viento</td><td>Faena Salar del Viento</td><td class="num">$85 M</td><td class="num">$44,2 M</td><td><div class="bar"><i class="b-warn" style="width:52%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+                <tr><td><b>CC-2400</b></td><td>Pampa Larga</td><td>Faena Pampa Larga</td><td class="num">$35 M</td><td class="num">$22,4 M</td><td><div class="bar"><i style="width:64%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+                <tr><td><b>CC-2500</b></td><td>Punta Brava</td><td>Terminal Puerto Punta Brava</td><td class="num">$55 M</td><td class="num">$29,5 M</td><td><div class="bar"><i class="b-warn" style="width:54%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td></tr>
+              </tbody>
+            </table>
+            <p class="bud-note" style="margin-top:10px">Un proyecto puede tener varios centros (como Quebrada Honda) y un centro puede ser transversal (General). Cada gasto se descarga contra un centro — los montos se consolidan por proyecto y a nivel compañía automáticamente. Consolidado 2026: <b>$480 M</b> presupuestados · <b>$278,4 M</b> ejecutados.</p>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <h2>+ Nuevo centro de costos</h2>
+            <div class="frow">
+              <div><label class="fl">Código (según tu ERP)</label><input class="fin" id="ccCod" placeholder="Ej.: CC-2600"></div>
+              <div><label class="fl">Nombre</label><input class="fin" id="ccNom" placeholder="Ej.: Programa becas regionales"></div>
+            </div>
+            <div class="frow">
+              <div>
+                <label class="fl">Proyecto</label>
+                <select class="fin" id="ccProj">
+                  <option>General (todos)</option>
+                  <option>Faena Quebrada Honda</option>
+                  <option>Faena Cerro Mocho</option>
+                  <option>Faena Salar del Viento</option>
+                  <option>Faena Pampa Larga</option>
+                  <option>Terminal Puerto Punta Brava</option>
+                </select>
+              </div>
+              <div><label class="fl">Presupuesto anual (millones CLP)</label><input class="fin" id="ccPres" placeholder="Ej.: 25" inputmode="decimal"></div>
+            </div>
+            <div style="margin-top:12px"><button class="btn" onclick="addCC()">Crear centro</button></div>
+          </div>
+        </div><!-- /p-cc -->
+
+        <div id="p-new" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showP('p-det')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Registrar gasto o aporte</h1>
+              <p class="sub" style="margin:0">Glosa y monto son obligatorios — el resto suma trazabilidad.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div class="card">
+              <h2>El movimiento</h2>
+              <label class="fl">Glosa *</label>
+              <input class="fin" id="pGlosa" placeholder="Ej.: Transporte taller de oficios — agosto">
+              <div class="frow">
+                <div><label class="fl">Monto (millones CLP) *</label><input class="fin" id="pMonto" placeholder="Ej.: 2,4" inputmode="decimal"></div>
+                <div><label class="fl">Fecha</label><input type="date" class="fin" id="pFecha" value="2026-08-11"></div>
+              </div>
+              <div class="frow">
+                <div>
+                  <label class="fl">Proyecto</label>
+                  <select class="fin"><option selected>Faena Quebrada Honda</option><option>Faena Cerro Mocho</option><option>Faena Salar del Viento</option><option>Faena Pampa Larga</option><option>Terminal Puerto Punta Brava</option></select>
+                </div>
+                <div>
+                  <label class="fl">Línea de acción</label>
+                  <select class="fin" id="pLinea"><option>Empleo y capacitación local</option><option>Infraestructura comunitaria</option><option>Medio ambiente y monitoreo</option><option>Educación y becas</option><option>Fondos concursables</option></select>
+                </div>
+              </div>
+              <label class="fl">Centro de costos · <span class="link" style="cursor:pointer" onclick="showP('p-cc')">administrar centros →</span></label>
+              <select class="fin" id="pCC"></select>
+              <label class="fl">Estado</label>
+              <div class="chips-one" id="pEstado">
+                <button class="selchip sel">Pagado</button>
+                <button class="selchip">Comprometido</button>
+                <button class="selchip">Valorizado</button>
+              </div>
+              <label class="fl">Tipo de aporte (opcional)</label>
+              <div class="chips-one" id="pTipo">
+                <button class="selchip sel">Dinero</button>
+                <button class="selchip">Tiempo (HH)</button>
+                <button class="selchip">Especies</button>
+                <button class="selchip">Gestión</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Trazabilidad (opcional)</h2>
+              <label class="fl">Vincular con</label>
+              <select class="fin" id="pVinc">
+                <option value="">Sin vínculo</option>
+                <optgroup label="Tareas del Plan de trabajo"><option>Coordinar feria laboral Pampa Larga</option><option>Cotizar señalética camino El Espino</option></optgroup>
+                <optgroup label="Compromisos"><option>Sala multiuso Escuela G-114</option><option>Ventanas horarias de tronadura</option></optgroup>
+                <optgroup label="Actividades"><option>Mesa de diálogo · 06 ago</option><option>Taller de oficios · 12 ago</option></optgroup>
+              </select>
+              <label class="fl">Comprobante</label>
+              <button class="btn ghost" style="width:100%">📎 Adjuntar factura, OC o convenio</button>
+              <p class="bud-note" style="margin:12px 0 0">Cada movimiento con vínculo y comprobante alimenta automáticamente el reporte LBG, la ejecución por línea y centro de costos, y la memoria anual desde Reportería.</p>
+              <div class="row" style="margin-top:16px">
+                <button class="btn" onclick="registrarGasto()">Registrar</button>
+                <button class="btn ghost" onclick="showP('p-det')">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /p-new -->
+      </section>
+
+      <!-- ============ MENSAJERÍA ============ -->
+      <section class="view" id="v-mensajes">
+        <h1>Mensajería</h1>
+        <p class="sub">Canal bidireccional con las voceras y voceros de cada organización del territorio.</p>
+
+        <div class="chat">
+          <div class="convs">
+            <div class="conv on" data-proj="qh">
+              <b>JJVV Los Boldos <time>09:40</time></b>
+              <p>¿Podemos revisar el horario de tronaduras…</p>
+            </div>
+            <div class="conv" data-proj="qh">
+              <b>Comité El Espino <time>Ayer</time></b>
+              <p>Seguimos esperando fecha para el camino.</p>
+            </div>
+            <div class="conv" data-proj="sv">
+              <b>Comité San Bartolo <time>26 jul</time></b>
+              <p>Confirmado el taller de proveedores locales.</p>
+            </div>
+            <div class="conv" data-proj="cm">
+              <b>Asoc. Regantes Río Claro <time>25 jul</time></b>
+              <p>Gracias, recibimos el informe de monitoreo.</p>
+            </div>
+            <div class="conv" data-proj="pb">
+              <b>Sind. Pescadores Caleta Brava <time>23 jul</time></b>
+              <p>Necesitamos revisar los horarios de camiones.</p>
+            </div>
+            <div class="conv" data-proj="qh">
+              <b>Escuela G-114 <time>18 jul</time></b>
+              <p>Confirmada la visita para el día martes.</p>
+            </div>
+          </div>
+          <div class="thread">
+            <div class="thread-head">
+              <div class="avatar" style="background:var(--accent)">LB</div>
+              <div><b>Junta de Vecinos Los Boldos</b><br><span class="bud-note">María Rojas, presidenta · 412 vecinos representados</span></div>
+            </div>
+            <div class="msgs">
+              <div class="msg">Buenos días. Varios vecinos nos han planteado que las tronaduras de la mañana coinciden con la entrada del colegio. ¿Podemos revisar el horario?<time>09:40</time></div>
+              <div class="msg mine">Buenos días, María. Gracias por avisar. Levantamos el tema con Operaciones hoy mismo y le proponemos alternativas de horario esta semana.<time>09:52</time></div>
+              <div class="msg mine">Además dejamos registrada la solicitud como caso N.º 2026-117 para que quede trazabilidad del compromiso.<time>09:53</time></div>
+              <div class="msg">Perfecto, quedamos atentos. ¿Nos pueden confirmar antes de la reunión del jueves?<time>10:05</time></div>
+            </div>
+            <div class="composer">
+              <input type="text" aria-label="Escribir mensaje" placeholder="Escribir mensaje a la comunidad…">
+              <button class="btn">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CANAL DE DENUNCIAS ============ -->
+      <section class="view" id="v-denuncias">
+        <div id="d-list">
+        <div class="enc-head">
+          <div>
+            <h1>Canal de denuncias</h1>
+            <p class="sub" style="margin-bottom:0">Exigido por el modelo de prevención de delitos (Ley 21.595) — abierto a comunidades, trabajadores y proveedores.</p>
+          </div>
+          <button class="btn ghost" onclick="showD('d-conf')">⚙ Configurar canal</button>
+        </div>
+
+        <div class="card" style="border:1.5px solid var(--crit);margin-bottom:14px">
+          <p style="margin:0;font-size:13px">🔒 <b>Acceso restringido.</b> Solo los Sujetos Responsables del modelo de prevención ven este módulo. Las denuncias viven en un expediente confidencial <b>separado de las solicitudes comunitarias</b>, con registro probatorio de cada acción y protección contra represalias para quien denuncia de buena fe.</p>
+        </div>
+
+        <div class="grid kpis">
+          <div class="card kpi">
+            <div class="lbl">Denuncias abiertas</div>
+            <div class="val">3</div>
+            <div class="trend flat">2 en investigación · 1 en admisibilidad</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">1ª respuesta media</div>
+            <div class="val">1,8 días</div>
+            <div class="trend up">Plazo interno: 3 días hábiles</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Anónimas</div>
+            <div class="val">60%</div>
+            <div class="trend flat">Con comunicación por código</div>
+          </div>
+          <div class="card kpi">
+            <div class="lbl">Cerradas 2026</div>
+            <div class="val">2</div>
+            <div class="trend flat">1 con medidas · 1 desestimada fundada</div>
+          </div>
+        </div>
+
+        <div class="card scroll-x" style="margin-top:14px">
+          <h2>Denuncias</h2>
+          <table>
+            <thead><tr><th>Folio</th><th>Categoría</th><th>Proyecto</th><th>Vía de ingreso</th><th>Estado</th><th class="num">Días</th></tr></thead>
+            <tbody>
+              <tr data-proj="qh" class="row-click" onclick="showD('d-det')" title="Abrir expediente"><td><b>D-2026-014</b> <span class="link">→ expediente</span></td><td>Medioambiental</td><td>Quebrada Honda</td><td>Web anónima</td><td><span class="pill p-warn">En investigación</span></td><td class="num">12</td></tr>
+              <tr data-proj="cm"><td><b>D-2026-013</b></td><td>Acoso o maltrato</td><td>Cerro Mocho</td><td>App identificada</td><td><span class="pill p-warn">En investigación</span></td><td class="num">8</td></tr>
+              <tr data-proj="pb"><td><b>D-2026-012</b></td><td>Cohecho / soborno</td><td>Punta Brava</td><td>Teléfono</td><td><span class="pill p-acc">Admisibilidad</span></td><td class="num">3</td></tr>
+              <tr data-proj="qh"><td><b>D-2026-011</b></td><td>Medioambiental</td><td>Quebrada Honda</td><td>Web anónima</td><td><span class="pill p-ok">Resuelta con medidas</span></td><td class="num">—</td></tr>
+              <tr data-proj="sv"><td><b>D-2026-010</b></td><td>Conflicto de interés</td><td>Salar del Viento</td><td>App anónima</td><td><span class="pill p-mut">Desestimada fundada</span></td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+          <p class="bud-note" style="margin-top:10px">Flujo: Recepción (confirmación automática con código) → Admisibilidad → Investigación → Resolución. Toda desestimación exige fundamento escrito.</p>
+        </div>
+        </div><!-- /d-list -->
+
+        <div id="d-det" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showD('d-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Expediente D-2026-014</h1>
+              <p class="sub" style="margin:0">Atentado medioambiental · Quebrada Honda · <span class="pill p-warn">En investigación</span> <span class="pill p-mut">Anónima</span> <span class="pill p-crit">Riesgo alto</span></p>
+            </div>
+            <div class="row">
+              <button class="btn ghost">Derivar a investigador externo</button>
+              <button class="btn">+ Registrar diligencia</button>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div>
+              <div class="card">
+                <h2>Línea de tiempo del expediente</h2>
+                <ul class="tl">
+                  <li><span class="when">19 jul · Ingreso</span><b>Denuncia vía web pública anónima</b><p>Descargas nocturnas a la quebrada. Se emite código de seguimiento y confirmación automática de recepción.</p></li>
+                  <li class="hito"><span class="when">21 jul · Admisibilidad</span><b>Admitida por el Sujeto Responsable</b><p>Categoría medioambiental · riesgo alto · dentro del plazo interno de 3 días.</p></li>
+                  <li><span class="when">22 jul · Medidas inmediatas</span><b>Suspensión preventiva de la descarga</b><p>Instrucción de muestreo del canal sur y resguardo del sector.</p></li>
+                  <li><span class="when">24 jul · Diligencia</span><b>Inspección en terreno</b><p>Registro fotográfico + entrevista a 2 operadores del turno nocturno.</p></li>
+                  <li><span class="when">En curso</span><b>Informe técnico de laboratorio externo</b><p>Plazo de entrega: 15 ago.</p></li>
+                </ul>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Comunicación con denunciante (anónima)</h2>
+                <div class="task"><span class="st doing">→</span><div class="tx">Investigador (25 jul)<small>"¿Puede precisar los días y horarios en que observó las descargas?"</small></div></div>
+                <div class="task"><span class="st done">←</span><div class="tx">Denunciante, vía código (26 jul)<small>"Martes y jueves, pasadas las 23:00, por el canal sur."</small></div></div>
+                <p class="bud-note" style="margin-top:10px">El denunciante conserva el anonimato: responde con su código desde la web o la app, sin revelar identidad.</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Ficha del expediente</h2>
+                <dl class="fich">
+                  <dt>Categoría</dt><dd>Atentado medioambiental — descargas no autorizadas</dd>
+                  <dt>Vía de ingreso</dt><dd>Web pública, sin registro ni cuenta</dd>
+                  <dt>Sujeto responsable</dt><dd>F. Ríos — Encargado de Prevención de Delitos</dd>
+                  <dt>Investigador</dt><dd>Externo — estudio jurídico (independencia)</dd>
+                  <dt>Plazos</dt><dd>1ª respuesta 19 jul ✓ · resolución objetivo: 30 días hábiles</dd>
+                  <dt>Protección</dt><dd>Prohibición de represalias (Ley 21.595) · denunciante anónimo</dd>
+                </dl>
+              </div>
+              <div class="card" style="margin-top:14px;border:1.5px solid var(--accent)">
+                <h2>Registro probatorio</h2>
+                <p style="font-size:13px;margin:0 0 10px">Cada acción del expediente queda sellada con fecha, hora y usuario. El expediente completo es exportable para acreditar la <b>implementación eficaz del modelo de prevención</b> ante el Ministerio Público o el evaluador independiente.</p>
+                <button class="btn ghost">Exportar expediente sellado</button>
+              </div>
+            </div>
+          </div>
+        </div><!-- /d-det -->
+
+        <div id="d-conf" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showD('d-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Configuración del canal</h1>
+              <p class="sub" style="margin:0">Las categorías, plazos y vías las define tu modelo de prevención — la plataforma no impone.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div>
+              <div class="card">
+                <h2>Alcance y categorías</h2>
+                <label class="fl">¿Quiénes pueden denunciar?</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">Comunidades</button>
+                  <button class="selchip sel">Trabajadores</button>
+                  <button class="selchip sel">Proveedores</button>
+                  <button class="selchip sel">Cualquier persona</button>
+                </div>
+                <label class="fl">Categorías del canal</label>
+                <div class="chips-multi">
+                  <button class="selchip sel">Delitos económicos</button>
+                  <button class="selchip sel">Atentados medioambientales</button>
+                  <button class="selchip sel">Cohecho / soborno</button>
+                  <button class="selchip sel">Acoso o maltrato</button>
+                  <button class="selchip sel">Conflicto de interés</button>
+                  <button class="selchip">Libre competencia</button>
+                  <button class="selchip">+ Otra</button>
+                </div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Vías de ingreso</h2>
+                <div class="chips-multi">
+                  <button class="selchip sel">Web pública sin login</button>
+                  <button class="selchip sel">App del vecino</button>
+                  <button class="selchip sel">Teléfono gratuito</button>
+                  <button class="selchip">Presencial / escrito</button>
+                </div>
+                <p class="bud-note" style="margin:8px 0 0">La web pública permite denunciar sin cuenta — clave para la accesibilidad del canal.</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Responsables y plazos</h2>
+                <label class="fl">Sujeto responsable</label>
+                <select class="fin"><option selected>F. Ríos — Encargado de Prevención de Delitos</option><option>Fiscalía interna</option></select>
+                <label class="fl">Suplente</label>
+                <select class="fin"><option selected>Gerencia Legal</option><option>Auditoría interna</option></select>
+                <div class="frow" style="margin-top:4px">
+                  <div><label class="fl">1ª respuesta</label><select class="fin"><option>24 horas</option><option selected>3 días hábiles</option><option>5 días hábiles</option></select></div>
+                  <div><label class="fl">Resolución objetivo</label><select class="fin"><option selected>30 días hábiles</option><option>60 días hábiles</option><option>90 días hábiles</option></select></div>
+                </div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Garantías</h2>
+                <div class="task"><span class="st done">✓</span><div class="tx">Anonimato disponible<small>Comunicación bidireccional por código, sin identidad</small></div></div>
+                <div class="task"><span class="st done">✓</span><div class="tx">Prohibición de represalias<small>Protección al denunciante de buena fe (Ley 21.595)</small></div></div>
+                <div class="task"><span class="st done">✓</span><div class="tx">Confidencialidad del expediente<small>Acceso solo para Sujetos Responsables, con registro de accesos</small></div></div>
+                <div class="task"><span class="st doing">●</span><div class="tx">Evaluación por tercero independiente<small>Recordatorio programado — evaluación periódica del modelo</small></div></div>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn" onclick="showD('d-list')">Guardar configuración</button>
+                  <button class="btn ghost" onclick="showD('d-list')">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /d-conf -->
+      </section>
+
+      <!-- ============ REPORTERÍA ============ -->
+      <section class="view" id="v-reportes">
+        <div id="r-list">
+        <div class="enc-head">
+          <div>
+            <h1>Reportería e historial</h1>
+            <p class="sub" style="margin-bottom:0">Registro trazable de todas las actividades, exportable para memorias y balances sociales.</p>
+          </div>
+          <div class="row">
+            <button class="btn ghost">Exportar historial</button>
+            <button class="btn" onclick="showR('r-gen')">+ Generar informe</button>
+          </div>
+        </div>
+
+        <div class="grid split">
+          <div class="card">
+            <h2>Historial de actividades — julio 2026</h2>
+            <ul class="tl">
+              <li data-proj="qh">
+                <span class="when">29 jul · Solicitud · Quebrada Honda</span>
+                <b>Caso N.º 2026-117: horario de tronaduras</b>
+                <p>Ingresado vía mensajería por JJVV Los Boldos. Derivado a Operaciones.</p>
+              </li>
+              <li class="hito" data-proj="sv">
+                <span class="when">26 jul · Compromiso · Salar del Viento</span>
+                <b>Firma de convenio de proveedores locales</b>
+                <p>Acuerdo con el Comité de Adelanto San Bartolo; primera licitación en agosto.</p>
+              </li>
+              <li class="hito" data-proj="cm">
+                <span class="when">25 jul · Mesa de diálogo · Cerro Mocho</span>
+                <b>Mesa trimestral con Asoc. de Regantes Río Claro</b>
+                <p>Acta firmada y cargada. 3 acuerdos nuevos, 2 compromisos cerrados.</p>
+              </li>
+              <li data-proj="pb">
+                <span class="when">23 jul · Mesa de trabajo · Punta Brava</span>
+                <b>Tránsito de camiones — Sind. Pescadores Caleta Brava</b>
+                <p>Acuerdo preliminar de ventanas horarias; seguimiento en dos semanas.</p>
+              </li>
+              <li data-proj="qh">
+                <span class="when">22 jul · Pago · Quebrada Honda</span>
+                <b>Beca de capacitación en oficios — cuota 2</b>
+                <p>$4,2 M imputados a la línea Educación y becas.</p>
+              </li>
+              <li data-proj="cm">
+                <span class="when">15 jul · Publicación · Cerro Mocho</span>
+                <b>Blog: resultados del monitoreo hídrico Q2</b>
+                <p>489 lecturas. Difundido además por la Radio Valle FM.</p>
+              </li>
+              <li class="hito" data-proj="qh">
+                <span class="when">08 jul · Compromiso · Quebrada Honda</span>
+                <b>Firma de convenio sala multiuso Escuela G-114</b>
+                <p>Plazo de entrega comprometido: septiembre 2026.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Documentos generados</h2>
+            <table>
+              <thead><tr><th>Documento</th><th>Marco</th><th>Período</th><th>Estado</th></tr></thead>
+              <tbody id="rDocs">
+                <tr class="row-click" onclick="showR('r-doc')" title="Ver estructura del documento"><td><b>Memoria semestral S1 2026</b> <span class="link">→ ver</span></td><td>GRI 413</td><td>ene–jun 2026</td><td><span class="pill p-acc">En preparación</span></td></tr>
+                <tr><td><b>Anexo comunidad — Memoria NCG 461</b></td><td>NCG 461 (CMF)</td><td>año 2026</td><td><span class="pill p-acc">En preparación</span></td></tr>
+                <tr><td><b>Reporte mensual junio</b></td><td>Interno</td><td>jun 2026</td><td><span class="pill p-ok">Emitido</span></td></tr>
+                <tr><td><b>Balance de inversión social 2025</b></td><td>LBG</td><td>año 2025</td><td><span class="pill p-ok">Emitido</span></td></tr>
+              </tbody>
+            </table>
+            <p class="bud-note" style="margin-top:14px">Cada documento se arma automáticamente desde el historial (actividades, compromisos, pagos, publicaciones y actas del período) y sale mapeado al marco de divulgación que corresponda: GRI 413 Comunidades locales, capítulo de sostenibilidad de la NCG 461 o balance LBG de inversión social.</p>
+          </div>
+        </div>
+        </div><!-- /r-list -->
+
+        <div id="r-gen" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showR('r-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Generar informe</h1>
+              <p class="sub" style="margin:0">Tú eliges qué incluir y bajo qué marco — el documento se arma solo desde el historial.</p>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div class="card">
+              <h2>Contenido</h2>
+              <label class="fl">Tipo de documento</label>
+              <div class="chips-one" id="rTipo">
+                <button class="selchip sel">Memoria semestral</button>
+                <button class="selchip">Reporte mensual</button>
+                <button class="selchip">Balance social LBG</button>
+                <button class="selchip">Anexo NCG 461</button>
+                <button class="selchip">A medida</button>
+              </div>
+              <div class="frow">
+                <div><label class="fl">Desde</label><input type="date" class="fin" id="rDesde" value="2026-01-01"></div>
+                <div><label class="fl">Hasta</label><input type="date" class="fin" id="rHasta" value="2026-06-30"></div>
+              </div>
+              <label class="fl">Proyectos</label>
+              <div class="chips-multi">
+                <button class="selchip sel">Todos</button>
+                <button class="selchip">Quebrada Honda</button>
+                <button class="selchip">Cerro Mocho</button>
+                <button class="selchip">Salar del Viento</button>
+                <button class="selchip">Pampa Larga</button>
+                <button class="selchip">Punta Brava</button>
+              </div>
+              <label class="fl">Incluir</label>
+              <div class="chips-multi">
+                <button class="selchip sel">Actividades y actas</button>
+                <button class="selchip sel">Compromisos y estado</button>
+                <button class="selchip sel">Casos y tiempos de respuesta</button>
+                <button class="selchip sel">Consultas y devoluciones</button>
+                <button class="selchip sel">Inversión por centro de costos</button>
+                <button class="selchip">Publicaciones del blog</button>
+                <button class="selchip sel">Indicadores de licencia social</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h2>Salida</h2>
+                <label class="fl">Marco de reporte</label>
+                <div class="chips-one" id="rMarco">
+                  <button class="selchip sel">GRI 413</button>
+                  <button class="selchip">NCG 461</button>
+                  <button class="selchip">LBG</button>
+                  <button class="selchip">Formato libre</button>
+                </div>
+                <p class="bud-note" style="margin:6px 0 0">El marco solo ordena y etiqueta el contenido — siempre puedes salir en formato libre.</p>
+                <label class="fl">Formato de archivo</label>
+                <div class="chips-one">
+                  <button class="selchip sel">PDF</button>
+                  <button class="selchip">Word editable</button>
+                  <button class="selchip">Excel (solo datos)</button>
+                </div>
+              </div>
+              <div class="card" style="margin-top:14px">
+                <h2>Se incluirá en este informe</h2>
+                <dl class="fich">
+                  <dt>Actividades</dt><dd>128 registradas · 46 actas de mesa</dd>
+                  <dt>Compromisos</dt><dd>34 activos · 82% al día · evidencia adjunta</dd>
+                  <dt>Casos</dt><dd>87 cerrados · 92% respondido dentro de plazo</dd>
+                  <dt>Consultas</dt><dd>4 realizadas · 622 respuestas · 3 devoluciones publicadas</dd>
+                  <dt>Inversión</dt><dd>$278,4 M en 214 movimientos por 6 centros de costos</dd>
+                </dl>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn" onclick="generarInforme()">Generar informe</button>
+                  <button class="btn ghost" onclick="showR('r-list')">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /r-gen -->
+
+        <div id="r-doc" style="display:none">
+          <div class="subhead">
+            <button class="backbtn" onclick="showR('r-list')">‹</button>
+            <div style="flex:1">
+              <h1 style="margin-bottom:2px">Memoria semestral S1 2026</h1>
+              <p class="sub" style="margin:0">ene–jun 2026 · <span class="pill p-pri">GRI 413</span> <span class="pill p-acc">Borrador v2</span> · todos los proyectos</p>
+            </div>
+            <div class="row">
+              <button class="btn ghost">Abrir en Word</button>
+              <button class="btn">Descargar PDF</button>
+            </div>
+          </div>
+
+          <div class="grid split" style="margin-top:18px">
+            <div class="card">
+              <h2>Estructura del documento — con su fuente de datos</h2>
+              <div class="task"><span class="st done">1</span><div class="tx">Perfil y alcance del período<small>Proyectos, comunidades y padrón — módulo Mapeo de actores</small></div></div>
+              <div class="task"><span class="st done">2</span><div class="tx">Diálogo y participación<small>46 actas de mesas con asistencia — Historial</small></div></div>
+              <div class="task"><span class="st done">3</span><div class="tx">Compromisos y cumplimiento<small>34 compromisos, 82% al día, evidencia fotográfica y actas — módulo Compromisos</small></div></div>
+              <div class="task"><span class="st done">4</span><div class="tx">Casos y capacidad de respuesta<small>87 casos cerrados, 92% dentro del plazo comprometido — app del vecino</small></div></div>
+              <div class="task"><span class="st done">5</span><div class="tx">Consultas y devoluciones<small>622 respuestas y qué se hizo con ellas — módulo Consultas</small></div></div>
+              <div class="task"><span class="st done">6</span><div class="tx">Inversión social<small>$278,4 M por línea y centro de costos, aportes valorizados — módulo Presupuesto</small></div></div>
+              <div class="task"><span class="st done">7</span><div class="tx">Indicadores de licencia social<small>Semáforo por comunidad y su evolución — Dashboard</small></div></div>
+              <p class="bud-note" style="margin-top:10px">Cada cifra del documento es clickeable hacia su registro de origen — auditable de punta a punta.</p>
+            </div>
+
+            <div>
+              <div class="card scroll-x">
+                <h2>Mapeo al marco GRI 413</h2>
+                <table>
+                  <thead><tr><th>Contenido GRI</th><th>Dónde se responde</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>413-1</b> · Participación de la comunidad local, evaluación de impactos y programas de desarrollo</td><td>Caps. 2, 3, 5 y 6</td></tr>
+                    <tr><td><b>413-2</b> · Operaciones con impactos negativos significativos en comunidades locales</td><td>Cap. 4 + matriz de externalidades</td></tr>
+                  </tbody>
+                </table>
+                <p class="bud-note" style="margin-top:10px">Si cambias el marco a NCG 461 o LBG, el mismo contenido se reordena al capítulo que corresponda — no se rehace nada.</p>
+              </div>
+              <div class="card" style="margin-top:14px;border:1.5px solid var(--warn)">
+                <h2>Pendientes antes de publicar</h2>
+                <div class="task"><span class="st doing">●</span><div class="tx">Devolución de la consulta de tronaduras<small>Programada para el 12 ago — el capítulo 5 quedará incompleto sin ella</small></div></div>
+                <div class="task"><span class="st doing">●</span><div class="tx">2 compromisos sin evidencia cargada<small>Sala multiuso y señalética — subir fotos o actas</small></div></div>
+                <div class="task"><span class="st todo">○</span><div class="tx">Conciliar cifras de inversión con el ERP<small>Exportar centros de costos y validar con Administración y Finanzas</small></div></div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /r-doc -->
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal: nueva tarea ===== -->
+<div class="modal-bg" id="ntModal">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Nueva tarea</h2>
+      <button class="kb-act" style="font-size:16px" onclick="closeTask()" title="Cerrar">✕</button>
+    </div>
+
+    <label class="fl">Título *</label>
+    <input class="fin" id="ntTitulo" placeholder="Ej.: Preparar acta de la mesa de agosto">
+
+    <label class="fl">Descripción (opcional)</label>
+    <textarea class="fin" id="ntDesc" rows="2" placeholder="Contexto, acuerdos, enlaces…"></textarea>
+
+    <div class="frow">
+      <div>
+        <label class="fl">Proyecto</label>
+        <select class="fin" id="ntProj">
+          <option value="qh">Faena Quebrada Honda</option>
+          <option value="cm">Faena Cerro Mocho</option>
+          <option value="sv">Faena Salar del Viento</option>
+          <option value="pl">Faena Pampa Larga</option>
+          <option value="pb">Terminal Puerto Punta Brava</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl">Responsable</label>
+        <select class="fin" id="ntResp">
+          <option value="MT">María Torres</option>
+          <option value="JQ">Jorge Quiroz</option>
+          <option value="CS">Carla Soto</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="frow">
+      <div>
+        <label class="fl">Columna</label>
+        <select class="fin" id="ntCol"></select>
+      </div>
+      <div>
+        <label class="fl">Fecha límite</label>
+        <input type="date" class="fin" id="ntFecha">
+      </div>
+    </div>
+
+    <div class="frow">
+      <div>
+        <label class="fl">Prioridad</label>
+        <div>
+          <button class="selchip sel" id="ntPriN" onclick="ntPri(this)">Normal</button>
+          <button class="selchip" id="ntPriA" onclick="ntPri(this)">Alta</button>
+        </div>
+      </div>
+      <div>
+        <label class="fl">Repetición</label>
+        <select class="fin" id="ntRep">
+          <option value="">No se repite</option>
+          <option>Semanal</option>
+          <option>Quincenal</option>
+          <option>Mensual</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="fl">Vincular con (opcional)</label>
+    <select class="fin" id="ntVinc">
+      <option value="">Sin vínculo</option>
+      <optgroup label="Casos">
+        <option>Caso 2026-117 · horario de tronaduras</option>
+        <option>Caso 2026-109 · tránsito de camiones</option>
+      </optgroup>
+      <optgroup label="Compromisos">
+        <option>Ventanas horarias de tronadura</option>
+        <option>Sala multiuso Escuela G-114</option>
+      </optgroup>
+      <optgroup label="Consultas">
+        <option>Prioridades de inversión social 2027</option>
+      </optgroup>
+      <optgroup label="Mesas y actividades">
+        <option>Mesa de seguimiento Punta Brava · 06 ago</option>
+      </optgroup>
+    </select>
+
+    <label class="fl">Checklist (opcional)</label>
+    <div class="row">
+      <input class="fin" id="ntSubIn" placeholder="Agregar paso y Enter…" style="flex:1;margin:0">
+      <button class="btn ghost" style="padding:9px 14px" onclick="ntAddSub()">＋</button>
+    </div>
+    <ul id="ntSubs" style="list-style:none;padding:0;margin:6px 0 0;font-size:13px"></ul>
+
+    <p class="bud-note" style="margin:14px 0 0">El vínculo conecta la tarea con el resto de la plataforma — no impone ningún flujo. Los campos opcionales pueden quedar vacíos.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="crearTarea()">Crear tarea</button>
+      <button class="btn ghost" onclick="closeTask()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nav = document.getElementById('nav');
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-v]');
+    if (!btn) return;
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + btn.dataset.v));
+    showA('a-list'); showC('c-list'); showP('p-list'); showR('r-list'); showB('b-list'); showD('d-list');
+    window.scrollTo(0, 0);
+  });
+
+  function mkShow(ids){
+    return function(id){
+      ids.forEach(x => { const el = document.getElementById(x); if (el) el.style.display = (x === id) ? '' : 'none'; });
+      if (id === 'p-new') ccRefresh();
+      window.scrollTo(0, 0);
+    };
+  }
+  const showA = mkShow(['a-list','a-det','a-new']);
+  const showC = mkShow(['c-list','c-det','c-new']);
+  const showP = mkShow(['p-list','p-det','p-cc','p-new']);
+  const showR = mkShow(['r-list','r-gen','r-doc']);
+  const showB = mkShow(['b-list','b-det','b-new']);
+  const showD = mkShow(['d-list','d-det','d-conf']);
+
+  // Chips: selección única (.chips-one) y múltiple (.chips-multi), delegado global
+  document.addEventListener('click', e => {
+    const ch = e.target.closest('.selchip');
+    if (!ch) return;
+    if (ch.textContent.trim().startsWith('+')) return;
+    const one = ch.closest('.chips-one');
+    const multi = ch.closest('.chips-multi');
+    if (one){ one.querySelectorAll('.selchip').forEach(c => c.classList.toggle('sel', c === ch)); }
+    else if (multi){ ch.classList.toggle('sel'); }
+  });
+  // Chips del asistente de actores (grupos sin clase: único, salvo "relaciona" que es múltiple)
+  document.querySelectorAll('#a-new .selchip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      if (ch.textContent.startsWith('+')) return;
+      const group = ch.parentElement;
+      const multi = group.previousElementSibling && group.previousElementSibling.textContent.includes('relaciona');
+      if (multi) { ch.classList.toggle('sel'); }
+      else { group.querySelectorAll('.selchip').forEach(c => c.classList.toggle('sel', c === ch)); }
+    });
+  });
+
+  // ---- Segmentación por proyecto ----
+  const PROJECTS = {
+    all: { region: '5 faenas · Regiones de Coquimbo, Atacama y Antofagasta', budTitle: 'Ejecución anual — consolidado',
+      kpi: [['34', '28 al día · 6 con retraso', 'up'], ['82%', '▲ 5 pts vs. trimestre anterior', 'up'], ['17', '▲ 4 esta semana · 3 críticas', 'down'], ['58%', 'En línea con el avance del año (58%)', 'flat']],
+      bud: { total: '$480 M', exec: '$278,4 M (58%)', pct: 58, desv: '−2,1%', desvOk: true } },
+    qh: { region: 'Faena Quebrada Honda · Región de Coquimbo', budTitle: 'Ejecución anual — Quebrada Honda',
+      kpi: [['12', '10 al día · 2 con retraso', 'up'], ['86%', '▲ 3 pts vs. trimestre anterior', 'up'], ['6', '1 crítica en curso', 'down'], ['61%', 'Levemente sobre el avance del año (58%)', 'flat']],
+      bud: { total: '$210 M', exec: '$128,1 M (61%)', pct: 61, desv: '−1,2%', desvOk: true } },
+    cm: { region: 'Faena Cerro Mocho · Región de Atacama', budTitle: 'Ejecución anual — Cerro Mocho',
+      kpi: [['7', '6 al día · 1 con retraso', 'up'], ['84%', '▲ 2 pts vs. trimestre anterior', 'up'], ['3', 'Sin casos críticos', 'flat'], ['57%', 'En línea con el avance del año (58%)', 'flat']],
+      bud: { total: '$95 M', exec: '$54,2 M (57%)', pct: 57, desv: '−2,8%', desvOk: true } },
+    sv: { region: 'Faena Salar del Viento · Región de Antofagasta', budTitle: 'Ejecución anual — Salar del Viento',
+      kpi: [['8', '6 al día · 2 con retraso', 'down'], ['75%', '▼ 4 pts vs. trimestre anterior', 'down'], ['5', '1 crítica en curso', 'down'], ['52%', 'Bajo el avance del año (58%)', 'flat']],
+      bud: { total: '$85 M', exec: '$44,2 M (52%)', pct: 52, desv: '−4,6%', desvOk: false } },
+    pl: { region: 'Faena Pampa Larga · Región de Atacama', budTitle: 'Ejecución anual — Pampa Larga',
+      kpi: [['3', '3 al día · sin retrasos', 'up'], ['90%', '▲ 1 pt vs. trimestre anterior', 'up'], ['1', 'Sin casos críticos', 'flat'], ['64%', 'Sobre el avance del año (58%)', 'flat']],
+      bud: { total: '$35 M', exec: '$22,4 M (64%)', pct: 64, desv: '+1,0%', desvOk: true } },
+    pb: { region: 'Terminal Puerto Punta Brava · Región de Coquimbo', budTitle: 'Ejecución anual — Puerto Punta Brava',
+      kpi: [['4', '3 al día · 1 con retraso', 'down'], ['70%', '▼ 6 pts vs. trimestre anterior', 'down'], ['2', '1 crítica en curso', 'down'], ['54%', 'Bajo el avance del año (58%)', 'flat']],
+      bud: { total: '$55 M', exec: '$29,5 M (54%)', pct: 54, desv: '−3,9%', desvOk: false } }
+  };
+  function applyProject(p){
+    const d = PROJECTS[p];
+    document.querySelectorAll('[data-proj]').forEach(el => {
+      el.style.display = (p === 'all' || el.dataset.proj.split(' ').includes(p)) ? '' : 'none';
+    });
+    document.querySelectorAll('.only-all').forEach(el => {
+      el.style.display = (p === 'all') ? '' : 'none';
+    });
+    document.getElementById('projRegion').textContent = d.region;
+    d.kpi.forEach((k, i) => {
+      document.getElementById('kv' + i).textContent = k[0];
+      const t = document.getElementById('kt' + i);
+      t.textContent = k[1];
+      t.className = 'trend ' + k[2];
+    });
+    document.getElementById('budTitle').textContent = d.budTitle;
+    document.getElementById('budTotal').textContent = d.bud.total;
+    document.getElementById('budExec').textContent = d.bud.exec;
+    document.getElementById('budBar').style.width = d.bud.pct + '%';
+    const desv = document.getElementById('budDesv');
+    desv.textContent = d.bud.desv;
+    desv.style.color = d.bud.desvOk ? 'var(--ok)' : 'var(--warn)';
+  }
+  document.getElementById('projSel').addEventListener('change', e => applyProject(e.target.value));
+
+  // ---- Kanban: Plan de trabajo ----
+  function updateKb(){
+    const p = document.getElementById('projSel').value;
+    const rSel = document.getElementById('kbResp');
+    const r = rSel ? rSel.value : 'all';
+    document.querySelectorAll('.kb-card').forEach(c => {
+      const ok = (p === 'all' || c.dataset.kproj === p) && (r === 'all' || c.dataset.resp === r);
+      c.style.display = ok ? '' : 'none';
+    });
+    document.querySelectorAll('.kb-col').forEach(col => {
+      const n = [...col.querySelectorAll('.kb-card')].filter(c => c.style.display !== 'none').length;
+      const badge = col.querySelector('.kb-count');
+      if (badge) badge.textContent = n;
+    });
+  }
+  let kdrag = null;
+  let coldrag = null;
+  document.addEventListener('dragstart', e => {
+    const h = e.target.closest('.kb-move');
+    if (h){ coldrag = h.closest('.kb-col'); setTimeout(() => coldrag.classList.add('dragging')); return; }
+    const c = e.target.closest('.kb-card');
+    if (c){ kdrag = c; setTimeout(() => c.classList.add('dragging')); }
+  });
+  document.addEventListener('dragend', () => {
+    if (kdrag){ kdrag.classList.remove('dragging'); kdrag = null; }
+    if (coldrag){ coldrag.classList.remove('dragging'); coldrag = null; }
+    document.querySelectorAll('.kb-col').forEach(c => c.classList.remove('dragover'));
+    updateKb();
+  });
+  function wireKbCol(col){
+    col.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (coldrag){
+        if (col !== coldrag){
+          const r = col.getBoundingClientRect();
+          const antes = (e.clientX - r.left) < r.width / 2;
+          document.getElementById('kb').insertBefore(coldrag, antes ? col : col.nextSibling);
+        }
+        return;
+      }
+      col.classList.add('dragover');
+    });
+    col.addEventListener('dragleave', () => col.classList.remove('dragover'));
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('dragover');
+      if (kdrag) col.querySelector('.kb-cards').appendChild(kdrag);
+      updateKb();
+    });
+  }
+  document.querySelectorAll('.kb-col').forEach(wireKbCol);
+  function editCol(el){
+    el.contentEditable = true; el.focus();
+    el.onblur = () => { el.contentEditable = false; };
+    el.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); el.blur(); } };
+  }
+  function delCol(btn){
+    const col = btn.closest('.kb-col');
+    const cols = [...document.querySelectorAll('.kb-col')];
+    if (cols.length <= 1) return;
+    const destino = cols.find(c => c !== col).querySelector('.kb-cards');
+    col.querySelectorAll('.kb-card').forEach(card => destino.appendChild(card));
+    col.remove();
+    updateKb();
+  }
+  const KB_ACTS = '<span class="kb-acts"><button class="kb-act" title="Renombrar" onclick="editCol(this.closest(\'h3\').querySelector(\'.kb-title\'))">✎</button><button class="kb-act kb-move" draggable="true" title="Mover columna">⠿</button><button class="kb-act" title="Eliminar columna" onclick="delCol(this)">✕</button></span>';
+  function addKbCol(){
+    const col = document.createElement('div');
+    col.className = 'kb-col';
+    col.innerHTML = '<h3><span class="kb-title" ondblclick="editCol(this)">Nueva columna</span><span class="kb-count">0</span>' + KB_ACTS + '</h3><div class="kb-cards"></div>';
+    wireKbCol(col);
+    document.getElementById('kb').appendChild(col);
+    editCol(col.querySelector('.kb-title'));
+  }
+  document.getElementById('kbResp').addEventListener('change', updateKb);
+  document.getElementById('projSel').addEventListener('change', updateKb);
+  updateKb();
+
+  // ---- Modal: nueva tarea ----
+  const PROJ_CORTO = { qh:'Quebrada Honda', cm:'Cerro Mocho', sv:'Salar del Viento', pl:'Pampa Larga', pb:'Punta Brava' };
+  function openTask(){
+    const colSel = document.getElementById('ntCol');
+    colSel.innerHTML = '';
+    document.querySelectorAll('.kb-title').forEach((t, i) => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = t.textContent;
+      colSel.appendChild(o);
+    });
+    document.getElementById('ntTitulo').value = '';
+    document.getElementById('ntDesc').value = '';
+    document.getElementById('ntSubs').innerHTML = '';
+    document.getElementById('ntVinc').value = '';
+    document.getElementById('ntRep').value = '';
+    document.getElementById('ntModal').classList.add('on');
+    document.getElementById('ntTitulo').focus();
+  }
+  function closeTask(){ document.getElementById('ntModal').classList.remove('on'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTask(); });
+  function ntPri(btn){
+    [document.getElementById('ntPriN'), document.getElementById('ntPriA')]
+      .forEach(b => b.classList.toggle('sel', b === btn));
+  }
+  function ntAddSub(){
+    const inp = document.getElementById('ntSubIn');
+    const v = inp.value.trim();
+    if (!v) return;
+    const li = document.createElement('li');
+    const tx = document.createElement('span'); tx.textContent = '☐ ' + v;
+    const rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = '✕';
+    rm.onclick = () => li.remove();
+    li.append(tx, rm);
+    document.getElementById('ntSubs').appendChild(li);
+    inp.value = ''; inp.focus();
+  }
+  document.getElementById('ntSubIn').addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); ntAddSub(); }
+  });
+  function crearTarea(){
+    const titEl = document.getElementById('ntTitulo');
+    const tit = titEl.value.trim();
+    if (!tit){ titEl.style.borderColor = 'var(--crit)'; titEl.focus(); return; }
+    titEl.style.borderColor = '';
+    const proj = document.getElementById('ntProj').value;
+    const resp = document.getElementById('ntResp').value;
+    const fecha = document.getElementById('ntFecha').value;
+    const alta = document.getElementById('ntPriA').classList.contains('sel');
+    const rep = document.getElementById('ntRep').value;
+    const vinc = document.getElementById('ntVinc').value;
+    const nSubs = document.querySelectorAll('#ntSubs li').length;
+    const colIdx = parseInt(document.getElementById('ntCol').value || '0', 10);
+    const card = document.createElement('div');
+    card.className = 'kb-card' + (alta ? ' pri-a' : '');
+    card.draggable = true;
+    card.dataset.kproj = proj;
+    card.dataset.resp = resp;
+    const b = document.createElement('b'); b.textContent = tit;
+    const meta = document.createElement('div'); meta.className = 'kb-meta';
+    const pill = document.createElement('span'); pill.className = 'pill p-mut'; pill.textContent = PROJ_CORTO[proj];
+    meta.appendChild(pill);
+    if (fecha){
+      const f = new Date(fecha + 'T12:00:00');
+      const s = document.createElement('span');
+      s.textContent = '⏰ ' + f.toLocaleDateString('es-CL', { day:'numeric', month:'short' });
+      meta.appendChild(s);
+    }
+    if (rep){ const s = document.createElement('span'); s.textContent = '↻ ' + rep; meta.appendChild(s); }
+    if (vinc){ const s = document.createElement('span'); s.textContent = '🔗'; s.title = vinc; meta.appendChild(s); }
+    if (nSubs){ const s = document.createElement('span'); s.textContent = '☑ 0/' + nSubs; meta.appendChild(s); }
+    const av = document.createElement('span'); av.className = 'pav'; av.textContent = resp;
+    meta.appendChild(av);
+    card.append(b, meta);
+    const cols = document.querySelectorAll('.kb-col');
+    (cols[colIdx] || cols[0]).querySelector('.kb-cards').prepend(card);
+    closeTask();
+    updateKb();
+  }
+
+  // ---- Consultas ----
+  function actualizarQResumen(){
+    const n = document.querySelectorAll('#qList .qcard').length;
+    const el = document.getElementById('qResumen');
+    if (el) el.textContent = n + (n === 1 ? ' pregunta' : ' preguntas') + ' · ~' + Math.max(1, Math.round(n * 1.5)) + ' minutos';
+  }
+  function addPregunta(){
+    const tipo = document.getElementById('qType').value;
+    const q = document.createElement('div');
+    q.className = 'qcard';
+    const badge = document.createElement('span'); badge.className = 'pill p-mut'; badge.textContent = tipo;
+    const inp = document.createElement('input'); inp.className = 'fin'; inp.style.margin = '0'; inp.placeholder = 'Escribe la pregunta…';
+    const rm = document.createElement('button'); rm.className = 'kb-act'; rm.title = 'Eliminar'; rm.textContent = '✕';
+    rm.onclick = () => { q.remove(); actualizarQResumen(); };
+    q.append(badge, inp, rm);
+    document.getElementById('qList').appendChild(q);
+    inp.focus();
+    actualizarQResumen();
+  }
+  function lanzarConsulta(){
+    const titEl = document.getElementById('cTitulo');
+    const tit = titEl.value.trim();
+    if (!tit){ titEl.style.borderColor = 'var(--crit)'; titEl.focus(); return; }
+    titEl.style.borderColor = '';
+    const proj = document.getElementById('cProj').value;
+    const cierre = document.getElementById('cCierre').value;
+    let cierreTxt = '—';
+    if (cierre){
+      const f = new Date(cierre + 'T12:00:00');
+      cierreTxt = f.toLocaleDateString('es-CL', { day:'2-digit', month:'short' });
+    }
+    const tr = document.createElement('tr');
+    tr.dataset.proj = proj;
+    tr.innerHTML = '<td><b></b></td><td>' + (PROJ_CORTO[proj] || proj) + '</td><td><span class="pill p-pri">Activa</span></td><td class="num">0</td><td>' + cierreTxt + '</td>';
+    tr.querySelector('b').textContent = tit;
+    document.getElementById('cTablaBody').prepend(tr);
+    titEl.value = '';
+    showC('c-list');
+  }
+
+  // ---- Presupuesto: centros de costos y gastos ----
+  function ccRefresh(){
+    const sel = document.getElementById('pCC');
+    if (!sel) return;
+    sel.innerHTML = '';
+    document.querySelectorAll('#ccBody tr').forEach(tr => {
+      const cod = tr.cells[0].textContent.trim();
+      const nom = tr.cells[1].textContent.trim();
+      const o = document.createElement('option');
+      o.value = cod; o.textContent = cod + ' · ' + nom;
+      sel.appendChild(o);
+    });
+  }
+  function addCC(){
+    const cod = document.getElementById('ccCod').value.trim();
+    const nom = document.getElementById('ccNom').value.trim();
+    const pres = document.getElementById('ccPres').value.trim().replace('.', ',');
+    let ok = true;
+    [['ccCod', cod], ['ccNom', nom], ['ccPres', pres]].forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      if (!v){ el.style.borderColor = 'var(--crit)'; ok = false; } else { el.style.borderColor = ''; }
+    });
+    if (!ok) return;
+    const proj = document.getElementById('ccProj').value;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><b></b></td><td></td><td>' + proj + '</td><td class="num">$' + pres + ' M</td><td class="num">$0 M</td><td><div class="bar"><i style="width:0%"></i></div></td><td><button class="kb-act" title="Editar" onclick="editCC(this)">✎</button><button class="kb-act" title="Eliminar" onclick="delCC(this)">✕</button></td>';
+    tr.querySelector('b').textContent = cod;
+    tr.cells[1].textContent = nom;
+    document.getElementById('ccBody').appendChild(tr);
+    document.getElementById('ccCod').value = '';
+    document.getElementById('ccNom').value = '';
+    document.getElementById('ccPres').value = '';
+  }
+  function editCC(btn){
+    const cell = btn.closest('tr').cells[1];
+    cell.contentEditable = true; cell.focus();
+    cell.onblur = () => { cell.contentEditable = false; };
+    cell.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); cell.blur(); } };
+  }
+  function delCC(btn){
+    if (document.querySelectorAll('#ccBody tr').length <= 1) return;
+    btn.closest('tr').remove();
+  }
+  function registrarGasto(){
+    const gEl = document.getElementById('pGlosa');
+    const mEl = document.getElementById('pMonto');
+    const glosa = gEl.value.trim();
+    const monto = mEl.value.trim().replace('.', ',');
+    let ok = true;
+    if (!glosa){ gEl.style.borderColor = 'var(--crit)'; ok = false; } else { gEl.style.borderColor = ''; }
+    if (!monto || isNaN(parseFloat(monto.replace(',', '.')))){ mEl.style.borderColor = 'var(--crit)'; ok = false; } else { mEl.style.borderColor = ''; }
+    if (!ok) return;
+    const fecha = document.getElementById('pFecha').value;
+    let fechaTxt = '—';
+    if (fecha){
+      const f = new Date(fecha + 'T12:00:00');
+      fechaTxt = f.toLocaleDateString('es-CL', { day:'2-digit', month:'short' });
+    }
+    const lineaFull = document.getElementById('pLinea').value;
+    const linea = { 'Empleo y capacitación local':'Empleo', 'Infraestructura comunitaria':'Infraestructura', 'Medio ambiente y monitoreo':'Medio ambiente', 'Educación y becas':'Educación', 'Fondos concursables':'Fondos' }[lineaFull] || lineaFull;
+    const cc = document.getElementById('pCC').value || '—';
+    const estado = document.querySelector('#pEstado .selchip.sel').textContent;
+    const estadoCls = { 'Pagado':'p-ok', 'Comprometido':'p-warn', 'Valorizado':'p-acc' }[estado];
+    const vinc = document.getElementById('pVinc').value;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + fechaTxt + '</td><td><b></b>' + (vinc ? ' 🔗' : '') + '</td><td>' + linea + '</td><td>' + cc + '</td><td><span class="pill ' + estadoCls + '">' + estado + '</span></td><td class="num">$' + monto + ' M</td>';
+    tr.querySelector('b').textContent = glosa;
+    document.getElementById('pMovs').prepend(tr);
+    gEl.value = ''; mEl.value = '';
+    showP('p-det');
+  }
+
+  // ---- Reportería ----
+  function generarInforme(){
+    const tipo = document.querySelector('#rTipo .selchip.sel').textContent;
+    const marco = document.querySelector('#rMarco .selchip.sel').textContent;
+    const marcoTxt = marco === 'Formato libre' ? 'Libre' : marco;
+    const fmt = d => {
+      if (!d) return '—';
+      return new Date(d + 'T12:00:00').toLocaleDateString('es-CL', { day:'2-digit', month:'short' });
+    };
+    const periodo = fmt(document.getElementById('rDesde').value) + ' – ' + fmt(document.getElementById('rHasta').value);
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><b>' + tipo + '</b></td><td>' + marcoTxt + '</td><td>' + periodo + '</td><td><span class="pill p-ok">Generado · borrador</span></td>';
+    document.getElementById('rDocs').prepend(tr);
+    showR('r-list');
+  }
+
+  // ---- Blog ----
+  function publicarPost(esBorrador){
+    const titEl = document.getElementById('bTitulo');
+    const tit = titEl.value.trim();
+    if (!tit){ titEl.style.borderColor = 'var(--crit)'; titEl.focus(); return; }
+    titEl.style.borderColor = '';
+    const proj = document.getElementById('bProj').value;
+    const cuerpo = document.getElementById('bCuerpo').value.trim();
+    const extracto = cuerpo ? (cuerpo.length > 95 ? cuerpo.slice(0, 95) + '…' : cuerpo) : 'Publicación de la empresa para las comunidades del territorio.';
+    const card = document.createElement('div');
+    card.className = 'card post';
+    card.dataset.proj = proj;
+    const ph = document.createElement('div'); ph.className = 'ph g2';
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + (esBorrador ? 'p-mut' : 'p-ok');
+    pill.textContent = esBorrador ? 'Borrador' : 'Publicado';
+    const h = document.createElement('h3'); h.textContent = tit;
+    const p = document.createElement('p'); p.textContent = extracto;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const hoy = new Date().toLocaleDateString('es-CL', { day:'2-digit', month:'short', year:'numeric' });
+    meta.innerHTML = esBorrador
+      ? '<span>Sin publicar</span><span>Guardado ' + hoy + '</span>'
+      : '<span>' + hoy + '</span><span>0 lecturas</span>';
+    card.append(ph, pill, h, p, meta);
+    document.getElementById('postsGrid').prepend(card);
+    titEl.value = ''; document.getElementById('bCuerpo').value = '';
+    showB('b-list');
+  }
+
+  ccRefresh();
+</script>

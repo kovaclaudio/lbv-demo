@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La Buena Vecindad — Demo de producto</title>
+<style>
+  :root{
+    --bg:#F4F3EC; --surface:#FFFFFF; --ink:#1C2B27; --muted:#5C6B64; --line:#E0E1D5;
+    --primary:#2F6B57; --accent:#C77B33; --accent-soft:#F5E8DA;
+    --font:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0F1814; --surface:#17231E; --ink:#E3EAE4; --muted:#93A29A; --line:#28362E; --primary:#4E9B80; --accent:#D9964F; --accent-soft:#33271A;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;line-height:1.5}
+  .mark{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#2F6B57,#4E9B80);display:grid;place-items:center;margin-bottom:18px}
+  h1{font-size:30px;margin:0 0 6px;text-align:center}
+  .sub{color:var(--muted);text-align:center;max-width:52ch;margin:0 0 10px;font-size:15px}
+  .tag{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:99px;font-weight:700;margin-bottom:34px}
+  .cards{display:grid;grid-template-columns:repeat(3,260px);gap:16px;max-width:100%}
+  @media (max-width:880px){.cards{grid-template-columns:1fr;width:100%;max-width:360px}}
+  a.card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .12s ease}
+  a.card:hover{transform:translateY(-3px)}
+  .card .emoji{font-size:26px}
+  .card h2{font-size:16.5px;margin:10px 0 4px}
+  .card p{font-size:13px;color:var(--muted);margin:0}
+  .card .go{display:inline-block;margin-top:14px;color:var(--primary);font-weight:700;font-size:13.5px}
+  footer{margin-top:44px;font-size:12.5px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+  <div class="mark"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-4.5-6-9a6 6 0 1 1 12 0c0 4.5-6 9-6 9z"/><circle cx="12" cy="11" r="2.4"/></svg></div>
+  <h1>La Buena Vecindad</h1>
+  <p class="sub">Plataforma de relacionamiento comunitario para empresas industriales: licencia social, compromisos trazables, consultas con devolución y canal de denuncias (Ley 21.595).</p>
+  <span class="tag">Demo de producto · datos ficticios</span>
+
+  <div class="cards">
+    <a class="card" href="lbv-admin.html">
+      <span class="emoji">🖥️</span>
+      <h2>Plataforma de gestión</h2>
+      <p>Lo que ve la empresa: dashboard multi-proyecto, actores, plan de trabajo, consultas, presupuesto, denuncias y reportería.</p>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="card" href="lbv-app-vecino.html">
+      <span class="emoji">📱</span>
+      <h2>App del vecino</h2>
+      <p>Lo que ve la comunidad: solicitudes con folio, compromisos públicos, consultas y canal de denuncias anónimo.</p>
+      <span class="go">Abrir demo →</span>
+    </a>
+    <a class="card" href="lbv-esquema-ciudadano.html">
+      <span class="emoji">📐</span>
+      <h2>Arquitectura funcional</h2>
+      <p>El esquema de diseño de la app ciudadana, pantalla por pantalla, con sus decisiones de producto.</p>
+      <span class="go">Ver esquema →</span>
+    </a>
+  </div>
+
+  <footer>La Buena Vecindad · concepto de producto · agosto 2026<br>Todos los datos, empresas y personas de estas demos son ficticios.</footer>
+</body>
+</html>
